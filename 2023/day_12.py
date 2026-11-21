@@ -11,12 +11,14 @@
 # Our task is to identify which springs are safe to use and which are damaged.
 
 
+import unittest
 from functools import cache
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.helpers import integers_from_string as parse_integers
 
 
-def parse_input(row, expanded=False):
+def parse_record(row, expanded=False):
     springs, groups = row.split(" ")
     if expanded:
         springs = "?".join([springs] * 5)
@@ -48,9 +50,35 @@ def possible_arrangements(records):
     return total
 
 
+@parse_input(lambda x: [parse_record(line) for line in x.split("\n")])
+def part1(records):
+    return possible_arrangements(records)
+
+
+@parse_input(lambda x: [parse_record(line, True) for line in x.split("\n")])
+def part2(expanded_records):
+    return possible_arrangements(expanded_records)
+
+
+class Tests202312(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(
+            21,
+            part1(
+                "???.### 1,1,3\n.??..??...?##. 1,1,3\n?#?#?#?#?#?#?#? 1,3,1,6\n????.#...#... 4,1,1\n????.######..#####. 1,6,5\n?###???????? 3,2,1"
+            ),
+        )
+
+    def test_part2(self):
+        self.assertEqual(
+            525152,
+            part2(
+                "???.### 1,1,3\n.??..??...?##. 1,1,3\n?#?#?#?#?#?#?#? 1,3,1,6\n????.#...#... 4,1,1\n????.######..#####. 1,6,5\n?###???????? 3,2,1"
+            ),
+        )
+
+
 if __name__ == "__main__":
-    data = import_input("\n")
-    records = [parse_input(line) for line in data]
-    print("Sum of possible arrangements:", c(possible_arrangements(records), Color.GREEN))
-    expanded_records = [parse_input(line, True) for line in data]
-    print("Sum of possible arrangements (expanded records):", c(possible_arrangements(expanded_records), Color.GREEN))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -1,4 +1,4 @@
-# Day 9 of Advent of Code 2023
+# Day 09 of Advent of Code 2023
 # Mirage Maintenance
 
 # After our adventures Camel ride we find ourselves at an oasis. Looking up we see
@@ -11,9 +11,12 @@
 # Elfs predict and prevent any environmental instabilities in the future.
 
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.helpers import integers_from_string as parse_integers
 
 
 def extrapolate(array):
@@ -23,7 +26,25 @@ def extrapolate(array):
     return sum(diff[-1] for diff in diff_table)
 
 
+@parse_input(lambda x: list(map(parse_integers, x.split("\n"))))
+def part1(histories):
+    return sum(extrapolate(history) for history in histories)
+
+
+@parse_input(lambda x: list(map(parse_integers, x.split("\n"))))
+def part2(histories):
+    return sum(extrapolate(history[::-1]) for history in histories)
+
+
+class Tests202309(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(114, part1("0 3 6 9 12 15\n1 3 6 10 15 21\n10 13 16 21 30 45"))
+
+    def test_part2(self):
+        self.assertEqual(2, part2("0 3 6 9 12 15\n1 3 6 10 15 21\n10 13 16 21 30 45"))
+
+
 if __name__ == "__main__":
-    histories = import_input("\n", parse_integers)
-    print("Sum of extrapolated history data:", sum(extrapolate(history) for history in histories))
-    print("Sum of backwards extrapolated history data:", sum(extrapolate(history[::-1]) for history in histories))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

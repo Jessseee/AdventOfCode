@@ -6,12 +6,8 @@ import re
 import unittest
 from math import inf
 
-from aoc.helpers import (
-    import_input,
-    parse_input,
-    reconstruct_path,
-    get_neighbours_within_bound,
-)
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import reconstruct_path, get_neighbours_within_bound
 
 
 def parser(inputs):
@@ -27,7 +23,7 @@ def find_path(size, corruptions):
     while len(to_visit) > 0:
         current_g_score, current = heapq.heappop(to_visit)
         if current == target:
-            return reconstruct_path(connections, current, target)
+            return reconstruct_path(connections, current)
         for neighbour in get_neighbours_within_bound(*current, max_x=size+1, max_y=size+1):
             if neighbour in corruptions:
                 continue

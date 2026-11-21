@@ -1,4 +1,4 @@
-# Day 8 of Advent of Code 2021
+# Day 08 of Advent of Code 2021
 # Seven Segment Search
 
 # As our submarine slowly makes its way through the cave system, we notice that the four-digit seven-segment
@@ -36,7 +36,9 @@
 # patterns we see, and then write down a single four digit output value. So, Each entry consists of ten unique
 # signal patterns, a | delimiter, and finally the four digit output value.
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def count_unique_length_digits(inputs):
@@ -59,15 +61,17 @@ def decode_output(inputs, rules):
     return total
 
 
-if __name__ == "__main__":
-    inputs = [[el.split(" ") for el in line.split(" | ")] for line in import_input("\n")]
+def parser(inputs):
+    return [[el.split(" ") for el in line.split(" | ")] for line in inputs.split("\n")]
 
-    # First, because the digits 1, 4, 7, and 8 each use a unique number of segments,
-    # we should be able to tell which combinations of signals correspond to those digits.
-    # So, in the output values, we count how many times digits 1, 4, 7, or 8 appear.
-    print(f"The sum of digits with an unique length is: {c(count_unique_length_digits(inputs), 32)}")
 
-    # Through a little deduction, we should now be able to determine the remaining digits.
+@parse_input(parser)
+def part1(inputs):
+    return count_unique_length_digits(inputs)
+
+
+@parse_input(parser)
+def part2(inputs):
     rules = {
         1: lambda d, k: len(d) == 2,
         4: lambda d, k: len(d) == 4,
@@ -80,6 +84,17 @@ if __name__ == "__main__":
         5: lambda d, k: len(d) == 5 and d <= k[6],
         2: lambda d, k: len(d) == 5,
     }
+    return decode_output(inputs, rules)
 
-    # With the above rules we can find out each digit in the unique part of the entries and decode the output.
-    print(f"The sum of all decoded outputs is: {c('{:,}'.format(decode_output(inputs, rules)), 32)}")
+
+class Tests202108(unittest.TestCase):
+    def test_part2(self):
+        self.assertEqual(
+            5353, part2("acedgfb cdfbe gcdfa fbcad dab cefabd cdfgeb eafb cagedb ab | cdfeb fcadb cdfeb cdbaf")
+        )
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -12,16 +12,20 @@
 # configuration that maximizes the energy of the tiles, considering the starting position at the edge of the control
 # panel.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import regular_directions
+from aoc.library.tuples import add as add_tuples
 
 down, right, up, left = regular_directions()
 right_mirror = {up: left, right: down, down: right, left: up}
 left_mirror = {up: right, right: up, down: left, left: down}
 
 
-def calc_energy(x=0, y=0, direction=right):
+def calc_energy(mirrors, x=0, y=0, direction=right):
     beams = [(x, y, direction)]
     energized = np.zeros_like(mirrors, dtype=bool)
     for x, y, direction in beams:
@@ -52,20 +56,36 @@ def calc_energy(x=0, y=0, direction=right):
     return np.sum(energized)
 
 
-def find_max_energy():
+def find_max_energy(mirrors):
     energy = 0
     max_x, max_y = mirrors.shape
     for x in range(max_x):
-        energy = max(energy, calc_energy(x, 0, down))
-        energy = max(energy, calc_energy(x, max_y - 1, up))
+        energy = max(energy, calc_energy(mirrors, x, 0, down))
+        energy = max(energy, calc_energy(mirrors, x, max_y - 1, up))
     for y in range(max_y):
-        energy = max(energy, calc_energy(0, y, down))
-        energy = max(energy, calc_energy(max_x - 1, y, up))
+        energy = max(energy, calc_energy(mirrors, 0, y, down))
+        energy = max(energy, calc_energy(mirrors, max_x - 1, y, up))
     return energy
 
 
-if __name__ == "__main__":
-    mirrors = np.array(import_input("\n", list, example=False))
+@parse_input(lambda x: np.array(list(map(list, x.split("\n")))))
+def part1(mirrors):
+    return calc_energy(mirrors)
 
-    print("Energy, start=(0, 0):", c(calc_energy(), Color.GREEN))
-    print("Maximum energy:", c(find_max_energy(), Color.GREEN))
+
+@parse_input(lambda x: np.array(list(map(list, x.split("\n")))))
+def part2(mirrors):
+    return find_max_energy(mirrors)
+
+
+class Tests202316(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "...\n...\n..."
+        expected = (3, 3)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

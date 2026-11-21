@@ -1,4 +1,4 @@
-# Day 1 of Advent of Code 2021
+# Day 01 of Advent of Code 2021
 # Sonar Sweep
 
 # Oh, no! One of the Elves tripped and accidentally sent the sleigh keys flying into the ocean!
@@ -6,16 +6,31 @@
 # The submarine automatically performed a sonar sweep of the sea floor.
 # Each line of the input is a measurement of the sea floor depth ahead of the submarine.
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
+
+
+def parser(inputs):
+    return [int(line.rstrip("\n")) for line in inputs.split("\n")]
+
+
+@parse_input(parser)
+def part1(inputs):
+    return sum(inputs[i] < inputs[i + 1] for i in range(len(inputs) - 1))
+
+
+@parse_input(parser)
+def part2(inputs):
+    return sum(sum(inputs[i : i + 3]) < sum(inputs[i + 1 : i + 4]) for i in range(len(inputs) - 4))
+
+
+class Tests202101(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(7, part1("199\n200\n208\n210\n200\n207\n240\n269\n260\n263"))
+
 
 if __name__ == "__main__":
-    inputs = [int(line.rstrip("\n")) for line in import_input("\n")]
-
-    # First it is our job to count the number of times a depth measurement increases.
-    single_increases = sum(inputs[i] < inputs[i + 1] for i in range(len(inputs) - 1))
-    print(f"There are {c(single_increases, 32)} increases in the single depth measurements.")
-
-    # For the second part we consider sums of a three-measurement sliding window
-    # We count every 3 value where the sum of the next 3 values is larger
-    sweep_increases = sum(sum(inputs[i : i + 3]) < sum(inputs[i + 1 : i + 4]) for i in range(len(inputs) - 4))
-    print(f"There are {c(sweep_increases, 32)} increases in the sliding window depth measurements.")
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

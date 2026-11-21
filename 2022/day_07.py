@@ -1,4 +1,4 @@
-# Day 7 of Advent of Code 2022
+# Day 07 of Advent of Code 2022
 # No Space Left On Device
 
 # The device we received from the Elves needs an update. However, there seems to b eno space left on
@@ -6,9 +6,11 @@
 # the sizes of the nested directories and find a suitable directory to remove to create enough space
 # for the update.
 
+import unittest
 from collections import defaultdict
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import Color, c
 
 
 class Directory(defaultdict):
@@ -91,27 +93,39 @@ def resolve_tree(inputs):
     return root_directory
 
 
-if __name__ == "__main__":
-    inputs = import_input("\n")
-
-    root_directory = resolve_tree(inputs)
+def parser(inputs):
+    root_directory = resolve_tree(inputs.split("\n"))
     root_directory.resolve_subdir_size()
-    root_directory.print_content()
-    print()
+    return root_directory
 
+
+@parse_input(parser)
+def part1(root_directory):
     def condition(directory):
         return directory.size <= 100000
 
-    directories_at_most_100000 = sum(root_directory.get_subdirs_by_condition(condition))
-    print(
-        f"the cumulative size of directories with a size of at most 100K: "
-        f"{c(directories_at_most_100000, Color.GREEN)}"
-    )
+    return sum(root_directory.get_subdirs_by_condition(condition))
 
+
+@parse_input(parser)
+def part2(root_directory):
     required_space, free_space = 30000000, (70000000 - root_directory.size)
 
     def condition(directory):
         return directory.size >= required_space - free_space
 
     directory_to_delete = min(root_directory.get_subdirs_by_condition(condition))
-    print(f"The smallest directory to delete to create space for the update: " f"{c(directory_to_delete, Color.GREEN)}")
+    return directory_to_delete.size
+
+
+class Tests202207(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "$ cd /\n$ ls\ndir a\n14848514 b.txt\n8504156 c.dat\ndir d\n$ cd a\n$ ls\ndir e\n29116 f\n2557 g\n62596 h.lst\n$ cd e\n$ ls\n584 i\n$ cd ..\n$ cd ..\n$ cd d\n$ ls\n4060174 j\n8033020 d.log\n5626152 d.ext\n7214296 k"
+        expected = (95437, 24933642)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

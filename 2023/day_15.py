@@ -15,9 +15,11 @@
 # arrangement of lenses based on the HASHMAP.
 
 
+import unittest
 from collections import defaultdict
+from functools import reduce
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def hash(string):
@@ -42,7 +44,25 @@ def sort_lenses(init_sequence):
     return focus_power
 
 
+@parse_input(lambda x: x.split(","))
+def part1(init_sequence):
+    return sum(hash(step) for step in init_sequence)
+
+
+@parse_input(lambda x: x.split(","))
+def part2(init_sequence):
+    return sort_lenses(init_sequence)
+
+
+class Tests202315(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(1320, part1("rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7"))
+
+    def test_part2(self):
+        self.assertEqual(145, part2("rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7"))
+
+
 if __name__ == "__main__":
-    init_sequence = import_input(",", example=False)
-    print("Sum of hashed initialization steps:", c(sum(hash(step) for step in init_sequence), Color.GREEN))
-    print("Total focus power of lens configuration:", sort_lenses(init_sequence))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -77,7 +77,7 @@ def part2(inputs):
 
 
 class Tests202510(unittest.TestCase):
-    inputs = parser(
+    inputs = (
         "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}\n"
         "[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}\n"
         "[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}"
@@ -85,11 +85,11 @@ class Tests202510(unittest.TestCase):
 
     def test_part1(self):
         expected = 7
-        self.assertEqual(expected, part1(self.inputs))
+        self.assertEqual(expected, part1(parser(self.inputs)))
 
     def test_part2(self):
         expected = 33
-        self.assertEqual(expected, part2(self.inputs))
+        self.assertEqual(expected, part2(parser(self.inputs)))
 
 
 if __name__ == "__main__":

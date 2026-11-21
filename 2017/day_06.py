@@ -1,8 +1,10 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
+# Day 06 of Advent of Code 2017
+# Memory Reallocation
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def reallocate_till_known_state(init_state):
@@ -30,11 +32,32 @@ def reallocate(init_state):
     return new_state
 
 
-if __name__ == "__main__":
-    init_state = np.array(import_input("\t", int))
+def parser(inputs):
+    return np.array(list(map(int, inputs.split("\t"))))
 
+
+@parse_input(parser)
+def part1(init_state):
     cycles, state = reallocate_till_known_state(init_state)
-    print(f"It took {c(cycles, 32)} cycles to reallocate memory. Final state: {tuple(state)}")
+    return cycles
 
+
+@parse_input(parser)
+def part2(init_state):
+    cycles, state = reallocate_till_known_state(init_state)
     cycles, state = reallocate_till_known_state(state)
-    print(f"The reallocation loop after state {tuple(state)} is {c(cycles, 32)} cycles long.")
+    return cycles
+
+
+class Tests201706(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(5, part1("0\t2\t7\t0"))
+
+    def test_part2(self):
+        self.assertEqual(4, part2("0\t2\t7\t0"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

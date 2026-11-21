@@ -1,10 +1,12 @@
-# Day 17 Advent of Code
+# Day 17 of Advent of Code 2020
 # Infinite 3d boolean matrix
 import itertools as itr
+import unittest
 
 import matplotlib.pyplot as plt
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import c
 
 
 def visualize(void, cycle, show_inactive=True):
@@ -98,25 +100,32 @@ def new_states(void):
     return new_void
 
 
-if __name__ == "__main__":
-    COLORS = [(0.3, 0.7, 1, 0.1), (1, 0.3, 0.3, 1)]
-    CYCLES = 6
-    VIZ_INACTIVE = False
-    input = import_input().read().replace(".", "0").replace("#", "1").split("\n")
+COLORS = [(0.3, 0.7, 1, 0.1), (1, 0.3, 0.3, 1)]
 
+
+def parser(inputs):
+    input = inputs.replace(".", "0").replace("#", "1").split("\n")
     shift = (1 - len(input)) // 2
-    void = {
+    return {
         (col + shift, row + shift, 0, 0): int(input[row][col])
         for row in range(len(input))
         for col in range(len(input[row]))
     }
 
-    visualize(void, 0, VIZ_INACTIVE)
-    print_space(void, 0)
 
-    for cycle in range(CYCLES):
+@parse_input(parser)
+def part2(void):
+    for cycle in range(6):
         void = expand_edge(void)
         void = new_states(void)
-        visualize(void, cycle + 1, VIZ_INACTIVE)
-        print_space(void, cycle + 1)
-    print(f"Active cubes: {sum(void.values())}")
+    return sum(void.values())
+
+
+class Tests202017(unittest.TestCase):
+    def test_part2(self):
+        self.assertEqual(0, part2("."))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 2:", part2(inputs))

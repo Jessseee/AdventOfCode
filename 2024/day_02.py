@@ -3,7 +3,7 @@
 
 import unittest
 
-from aoc.helpers import import_input, parse_input, c, Color
+from aoc.helpers import import_input, parse_input
 
 
 def parser(inputs: str):

@@ -3,36 +3,36 @@
 
 import unittest
 
-from aoc.helpers import import_input, parse_input
+from aoc.helpers import import_input, timer
 
 
 def parser(inputs):
     return inputs
 
 
-@parse_input(parser)
+@timer()
 def part1(inputs):
-    pass
+    return None
 
 
-@parse_input(parser)
+@timer()
 def part2(inputs):
-    pass
+    return None
 
 
 class Tests<YEAR><DAY>(unittest.TestCase):
     def test_part1(self):
-        inputs = None
+        inputs = ""
         expected = None
-        self.assertEqual(expected, part1(inputs))
+        self.assertEqual(expected, part1(parser(inputs)))
 
     def test_part2(self):
-        inputs = None
+        inputs = ""
         expected = None
-        self.assertEqual(expected, part2(inputs))
+        self.assertEqual(expected, part2(parser(inputs)))
 
 
 if __name__ == "__main__":
-    inputs = import_input()
-    print("part 1:", part1(inputs))
-    print("part 2:", part2(inputs))
+    inputs = import_input(parser=parser)
+    part1(inputs)
+    part2(inputs)

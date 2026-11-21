@@ -1,87 +1,51 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from math import inf
+# Day 13 of Advent of Code 2016
+# A Maze of Twisty Little Cubicles
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import dijkstra_search, regular_directions, flood_fill
 
 
-def is_wall(x, y, bias) -> bool:
+def is_wall(x, y, bias):
     value = x * x + 3 * x + 2 * x * y + y + y * y
     value += bias
     value = sum(map(int, "{0:b}".format(value)))
     return value % 2 != 0
 
 
-def get_neighbours(x, y) -> list[tuple[int, int]]:
-    neighbours = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
-    return [(x, y) for x, y in neighbours if min(x, y) >= 0]
+def get_neighbours(bias):
+    return lambda x, y: [
+        (x + dx, y + dy) for dx, dy in regular_directions()
+        if min(x + dx, y + dy) >= 0 and not is_wall(x + dx, y + dy, bias)
+    ]
 
 
-def dist(room1, room2) -> float:
-    (x1, y1), (x2, y2) = room1, room2
-    return abs(x1 - x2) + abs(y1 - y2)
+@parse_input(int)
+def part1(bias, target):
+    shortest_path = dijkstra_search((1, 1), target, neighbours=get_neighbours(bias))
+    return len(shortest_path) - 1
 
 
-def backtrack(current, path) -> list[tuple[int, int]]:
-    shortest_path = []
-    cur = current
-    while cur != start:
-        cur = path[cur]
-        shortest_path.append(cur)
-    return shortest_path
+@parse_input(int)
+def part2(bias):
+    rooms = flood_fill((1, 1), 50, neighbours=get_neighbours(bias))
+    return len(rooms)
 
 
-def search(start, target):
-    current = start
-    to_visit = {current}
-    connections = {}
-    observed = {current: 0}
-    walls = []
-    shortest_path = []
+class Tests201613(unittest.TestCase):
+    inputs = "10"
 
-    while True:
-        d = {room: observed[room] for room in to_visit}
-        if len(d) == 0:
-            break
-        current = min(d, key=d.get)
-        if current == target:
-            shortest_path = backtrack(current, connections)
-        to_visit.remove(current)
-        for neighbour in get_neighbours(*current):
-            if is_wall(*neighbour, bias):
-                walls.append(neighbour)
-                continue
-            steps = observed[current] + 1
-            if steps < observed.get(neighbour, inf):
-                connections[neighbour] = current
-                observed[neighbour] = steps
-                if neighbour not in to_visit:
-                    to_visit.add(neighbour)
+    def test_part1(self):
+        expected = 11
+        self.assertEqual(expected, part1(self.inputs, (7, 4)))
 
-    return observed, walls, shortest_path
-
-
-def plot_search(start, target, observed, walls, shortest_path):
-    plt.figure(figsize=(7, 7))
-    plt.scatter(*zip(*observed), c="gray")
-    plt.scatter(*zip(*walls), c="purple")
-    if shortest_path:
-        plt.scatter(*zip(*shortest_path), c="yellow")
-    plt.scatter(*start, c="green")
-    plt.scatter(*target, c="red")
-    plt.show()
+    def test_part2(self):
+        expected = 115
+        self.assertEqual(expected, part2(self.inputs))
 
 
 if __name__ == "__main__":
-    bias = int(import_input(example=False).read())
-    start = (1, 1)
-    target = (31, 39)
-    results = (observed, _, shortest_path) = search(start, target)
-
-    print(f"Length of shortest path to room {target}:", len(shortest_path))
-    print(
-        "number of rooms that can be visited in at most 50 steps: ",
-        len([room for room, steps in observed.items() if steps <= 50]),
-    )
-
-    plot_search(start, target, *results)
+    inputs = import_input()
+    print("part 1:", part1(inputs, (31, 39)))
+    print("part 2:", part2(inputs))

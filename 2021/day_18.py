@@ -30,10 +30,12 @@
 # The magnitude of a pair is 3 times the magnitude of its left element plus 2 times the magnitude of its right element.
 # The magnitude of a regular number is just that number.
 
+import re
+import unittest
 from itertools import permutations
 from math import ceil, floor
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def first_int(number):
@@ -100,28 +102,39 @@ def calc_mag(number):
     return mag
 
 
-if __name__ == "__main__":
-    numbers = [
+def parser(inputs):
+    return [
         [int(char) if char.isnumeric() else char for char in re.findall(r"(\[|]|,|[0-9]+)", line)]
-        for line in import_input("\n")
+        for line in inputs.split("\n")
     ]
 
-    # Calculate the homework results by adding up all the given snailfish numbers
+
+@parse_input(parser)
+def part1(numbers):
     result = []
     for number in numbers:
         result = add(result, number)
     result = eval("".join(map(str, result)))
+    return calc_mag(result)
 
-    print("homework result:", result)
-    print("homework magnitude:", calc_mag(result))
 
-    # On the back of the homework there is another question:
-    # What is the largest magnitude you can get from adding only two of the snailfish numbers?
+@parse_input(parser)
+def part2(numbers):
     max_mag = 0
     for combination in permutations(numbers, 2):
         result = add(combination[0], combination[1])
         result = eval("".join(map(str, result)))
         mag = calc_mag(result)
         max_mag = max(max_mag, mag)
+    return max_mag
 
-    print("maximum magnitude:", max_mag)
+
+class Tests202118(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(445, part1("[1,1]\n[2,2]\n[3,3]\n[4,4]"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

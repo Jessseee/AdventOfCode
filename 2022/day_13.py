@@ -6,9 +6,10 @@
 # all the packets into a correct signal. Finally, we can find a decoder key for the signal by sorting in two divider
 # packets and multiplying their indices.
 
+import unittest
 from functools import cmp_to_key
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def parse_packets(packets):
@@ -44,12 +45,24 @@ def compare_items(left, right, depth=0):
         return compare_lists(left, [right], depth + 1)
 
 
-if __name__ == "__main__":
-    packet_pairs = import_input("\n\n", parse_packets)
-    correct_packets = sum([i + 1 for i, (left, right) in enumerate(packet_pairs) if compare_items(left, right) == -1])
-    print(f"Number of packets in the right order: {result(correct_packets)}")
+@parse_input(lambda x: list(map(parse_packets, x.split("\n\n"))))
+def part1(packet_pairs):
+    return sum([i + 1 for i, (left, right) in enumerate(packet_pairs) if compare_items(left, right) == -1])
 
+
+@parse_input(lambda x: list(map(parse_packets, x.split("\n\n"))))
+def part2(packet_pairs):
     all_packets = sum(packet_pairs, []) + [[[2]], [[6]]]
     sorted_packets = sorted(all_packets, key=cmp_to_key(compare_items))
-    decoder_key = (sorted_packets.index([[2]]) + 1) * (sorted_packets.index([[6]]) + 1)
-    print(f"The distress signal decoder key: {result(decoder_key)}")
+    return (sorted_packets.index([[2]]) + 1) * (sorted_packets.index([[6]]) + 1)
+
+
+class Tests202213(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(1, part1("[1,1,3,1,1]\n[1,1,5,1,1]"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

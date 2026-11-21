@@ -1,4 +1,4 @@
-# Day 6 of Advent of Code 2023
+# Day 06 of Advent of Code 2023
 # Wait For It
 
 # The ferry brings us across Island Island, however there is no large pile of sand
@@ -11,9 +11,12 @@
 # Our task is to find the optimal time to hold the button for to break the current
 # race records and win the race.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.helpers import integers_from_string as parse_integers
 
 
 def num_wins(a, b):
@@ -22,11 +25,26 @@ def num_wins(a, b):
     return int(maximum - minimum)
 
 
-if __name__ == "__main__":
-    races = list(zip(*import_input("\n", parse_integers)))
-    wins = np.prod([num_wins(time, dist) for time, dist in races])
-    print("Product of possible number of wins for multiple races:", c(wins, Color.GREEN))
+@parse_input(lambda x: list(zip(*map(parse_integers, x.split("\n")))))
+def part1(races):
+    return np.prod([num_wins(time, dist) for time, dist in races])
 
-    time, dist = list(import_input("\n", lambda x: int("".join(x.split()[1:]))))
-    wins = num_wins(time, dist)
-    print("Number of wins for single race:", c(wins, Color.GREEN))
+
+@parse_input(lambda x: [int("".join(line.split()[1:])) for line in x.split("\n")])
+def part2(inputs):
+    time, dist = inputs
+    return num_wins(time, dist)
+
+
+class Tests202306(unittest.TestCase):
+    def test_existing_race_rounding(self):
+        # Preserve the existing rounding of the quadratic roots.
+        inputs = "Time: 7 15 30\nDistance: 9 40 200"
+        expected = 270
+        self.assertEqual(expected, part1(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

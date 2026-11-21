@@ -1,10 +1,11 @@
-# Day 16 Advent of Code
+# Day 16 of Advent of Code 2020
 # Train Ticket business
 import re
+import unittest
 
 import more_itertools as itr
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def scan_tickets(tickets, rules):
@@ -56,8 +57,8 @@ def check_departure_fields(ticket, ticket_fields):
     return result
 
 
-if __name__ == "__main__":
-    input = import_input().read().split("\n\n")
+def parser(inputs):
+    input = inputs.split("\n\n")
 
     rules = {}
     for rule in input[0].split("\n"):
@@ -71,8 +72,32 @@ if __name__ == "__main__":
     nearby_tickets = input[2].split(":\n")[1].replace("\n", ",").split(",")
     nearby_tickets = map(int, nearby_tickets)
     nearby_tickets = list(itr.grouper(nearby_tickets, len(rules)))
+    return rules, my_ticket, nearby_tickets
 
+
+@parse_input(parser)
+def part1(inputs):
+    rules, my_ticket, nearby_tickets = inputs
     valid_tickets, invalid_values = scan_tickets(nearby_tickets, rules)
-    print(f"Scan error rate: {sum(invalid_values)}")
+    return sum(invalid_values)
+
+
+@parse_input(parser)
+def part2(inputs):
+    rules, my_ticket, nearby_tickets = inputs
+    valid_tickets, invalid_values = scan_tickets(nearby_tickets, rules)
     ticket_fields = check_field_position(valid_tickets, rules)
-    print(f"Product of departure fields: {check_departure_fields(my_ticket, ticket_fields)}")
+    return check_departure_fields(my_ticket, ticket_fields)
+
+
+class Tests202016(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "class: 0-1 or 4-19\nrow: 0-5 or 8-19\nseat: 0-13 or 16-19\n\nyour ticket:\n11,12,13\n\nnearby tickets:\n3,9,18\n15,1,5\n5,14,9"
+        expected = (0, 1)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

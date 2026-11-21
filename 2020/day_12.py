@@ -1,6 +1,8 @@
-# Day 12 Advent of Code
+# Day 12 of Advent of Code 2020
 # Finding the way
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def move_boat_wrongly(boat, action):
@@ -62,11 +64,31 @@ def move_boat_with_waypoint(boat, waypoint, action):
             return [-new_waypoint[1], new_waypoint[0]]
 
 
-if __name__ == "__main__":
-    actions = import_input().read().split("\n")
+@parse_input(lambda x: x.split("\n"))
+def part1(actions):
+    boat = [0, 0, 90]
+    for action in actions:
+        if action:
+            boat = move_boat_wrongly(boat, action)
+    return abs(boat[0]) + abs(boat[1])
+
+
+@parse_input(lambda x: x.split("\n"))
+def part2(actions):
     boat = [0, 0, 90]
     waypoint = [10, 1]
     for action in actions:
         if action:
             waypoint = move_boat_with_waypoint(boat, waypoint, action)
-    print(abs(boat[0]) + abs(boat[1]))
+    return abs(boat[0]) + abs(boat[1])
+
+
+class Tests202012(unittest.TestCase):
+    def test_part2(self):
+        self.assertEqual(286, part2("F10\nN3\nF7\nR90\nF11"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

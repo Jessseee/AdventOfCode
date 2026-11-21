@@ -10,9 +10,10 @@
 
 import math
 import re
+import unittest
 from copy import deepcopy
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 class Monkey:
@@ -59,11 +60,28 @@ def monkey_business(monkeys, reducer, rounds):
                 item = monkey.throw()
                 monkeys[target].catch(item)
     monkey_business = math.prod(sorted([monkey.inspected for monkey in monkeys])[-2:])
-    print(f"\rMonkey business after {rounds} rounds: {result('{:,}'.format(monkey_business))}")
+    return monkey_business
+
+
+@parse_input(lambda x: list(map(parse_monkeys, x.split("\n\n"))))
+def part1(monkeys):
+    return monkey_business(deepcopy(monkeys), lambda item: item // 3, 20)
+
+
+@parse_input(lambda x: list(map(parse_monkeys, x.split("\n\n"))))
+def part2(monkeys):
+    divisor = math.prod([monkey.divisor for monkey in monkeys])
+    return monkey_business(deepcopy(monkeys), lambda item: item % divisor, 10000)
+
+
+class Tests202211(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "Monkey 0:\n  Starting items: 1\n  Operation: new = old + 1\n  Test: divisible by 2\n    If true: throw to monkey 1\n    If false: throw to monkey 1\n\nMonkey 1:\n  Starting items: 2\n  Operation: new = old + 1\n  Test: divisible by 2\n    If true: throw to monkey 0\n    If false: throw to monkey 0"
+        expected = (1560, 399980000)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
 
 
 if __name__ == "__main__":
-    monkeys = import_input("\n\n", parse_monkeys)
-    divisor = math.prod([monkey.divisor for monkey in monkeys])
-    monkey_business(deepcopy(monkeys), lambda item: item // 3, 20)
-    monkey_business(deepcopy(monkeys), lambda item: item % divisor, 10000)
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -1,8 +1,10 @@
 # Day 22 of Advent of Code 2021
 # Reactor Reboot
+import re
+import unittest
 from itertools import product
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def inside(ranges1, ranges2):
@@ -44,10 +46,28 @@ def reboot_reactor(instructions, limit):
         if is_on:
             reactor[ranges] = volume(ranges)
         print("reactor:", reactor.values(), sum(reactor.values()), end="\n\n")
+    return sum(reactor.values())
+
+
+@parse_input(lambda x: x.split("\n"))
+def part1(instructions):
+    limit = [(-50, 50)] * 3
+    return reboot_reactor(instructions, limit)
+
+
+@parse_input(lambda x: x.split("\n"))
+def part2(instructions):
+    return reboot_reactor(instructions, None)
+
+
+class Tests202122(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "on x=10..12,y=10..12,z=10..12"
+        expected = 27
+        self.assertEqual(expected, part1(inputs))
 
 
 if __name__ == "__main__":
-    instructions = import_input("\n")
-    limit = [(-50, 50)] * 3
-    reboot_reactor(instructions, limit)
-    # reboot_reactor(instructions, None)
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

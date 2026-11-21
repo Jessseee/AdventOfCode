@@ -36,13 +36,15 @@
 # >: 4 points.
 # The winning competed line is found by sorting all the autocomplete scores and then taking the middle score.
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 tags = {("(", ")"): (3, 1), ("[", "]"): (57, 2), ("{", "}"): (1197, 3), ("<", ">"): (25137, 4)}
 
 
-if __name__ == "__main__":
-    source = import_input("\n")
+@parse_input(lambda x: x.split("\n"))
+def solve(source):
     error_scores = 0
     completion_scores = []
     for line in source:
@@ -83,5 +85,26 @@ if __name__ == "__main__":
             completion_scores.append(complete_score)
 
     completion_score = sorted(completion_scores)[len(completion_scores) // 2]
-    print(f"The total error score is: {c('{:,}'.format(error_scores), 31)}")
-    print(f"The total completions score is: {c('{:,}'.format(completion_score), 31)}")
+    return error_scores, completion_score
+
+
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests202110(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(1197, part1("[({(<(())[]>[[{[]{<()<>>\n{([(<{}[<>[]}>{[]{[(<()>"))
+
+    def test_part2(self):
+        self.assertEqual(288957, part2("[({(<(())[]>[[{[]{<()<>>"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

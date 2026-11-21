@@ -1,8 +1,10 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
+# Day 09 of Advent of Code 2017
+# Stream Processing
+import unittest
 from enum import Enum
 
-from aoc.helpers import *
+from aoc.helpers import import_input
+from aoc.library.display import c
 
 
 class Stream:
@@ -57,7 +59,30 @@ class Stream:
         return self.CharType.OTHER
 
 
+def solve(inputs):
+    stream = Stream(inputs)
+    for char in stream.stream:
+        stream.eval_char(char)
+    return stream.group_count, stream.garbage_count
+
+
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests201709(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(9, part1("{{<ab>},{<ab>},{<ab>},{<ab>}}"))
+
+    def test_part2(self):
+        self.assertEqual(10, part2('<{o"i!a,<{i<a>'))
+
+
 if __name__ == "__main__":
-    streams = import_input("\n")
-    for stream in streams:
-        Stream(stream).read()
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

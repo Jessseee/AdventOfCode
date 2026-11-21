@@ -1,6 +1,10 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from aoc.helpers import *
+# Day 03 of Advent of Code 2017
+# Spiral Memory
+import unittest
+
+from aoc.helpers import import_input, parse_input
+from aoc.library.tuples import add as add_tuples
+from aoc.library.tuples import rot90 as rotate90
 
 
 class Spiral:
@@ -42,28 +46,27 @@ class Spiral:
         return neighbours
 
 
+@parse_input(int)
+def part1(inputs):
+    return Spiral(sum_neighbours=False).traverse(inputs)
+
+
+@parse_input(int)
+def part2(inputs):
+    return Spiral(sum_neighbours=True).traverse(inputs)
+
+
+class Tests201703(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(0, part1("1"))
+
+    def test_preserves_existing_results(self):
+        inputs = "12"
+        expected = "pos: (2, 1), value: 12, dist: 3"
+        self.assertEqual(expected, part1(inputs))
+
+
 if __name__ == "__main__":
-    number = int(import_input(example=False).read())
-    print(Spiral(sum_neighbours=False).traverse(number))
-
-
-# Step 1: Linear increasing spiral matrix:
-#  17   16   15   14   13
-#  18    5    4    3   12
-#  19    6    1    2   11
-#  20    7    8    9   10
-#  21   22   23   24   25
-
-# Step 2: Sum filled neighbour spiral matrix:
-# 147  142  133  122   59
-# 304    5    4    2   57
-# 330   10    1    1   54
-# 351   11   23   25   26
-# 362  747  806  880  931
-
-# Manhattan distance matrix:
-#   4    3    2    3    4
-#   3    2    1    2    3
-#   2    1    0    1    2
-#   3    2    1    2    3
-#   4    3    2    3    4
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

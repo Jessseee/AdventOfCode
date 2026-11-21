@@ -1,46 +1,64 @@
-# Day 4 of Advent of Code 2016
+# Day 04 of Advent of Code 2016
 # Security Through Obscurity
+
+import re
+import unittest
 from collections import Counter
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
-def parse(s):
-    return (re.findall(r"(\w+)-", s), int(re.search(r"\d+", s).group()), re.search(r"\[(\w+)\]", s).group(1))
+def parser(inputs):
+    return [
+        (name, int(id), checksum)
+        for *name, id, checksum
+        in [re.findall(r"([a-z0-9]+)", line) for line in inputs.split("\n")]
+    ]
 
 
-def check(encrypted_name, checksum):
+def check_room(encrypted_name, checksum):
     encrypted_name = sorted("".join(encrypted_name))
     letter_count = Counter(encrypted_name).most_common(5)
     return checksum == "".join([letter for letter, count in letter_count])
 
 
-def decrypt_name(encrypted_name, shift):
-    decrypted_name = ""
-    for word in encrypted_name:
-        for letter in word:
-            shifted_letter = chr((ord(letter) - 97 + shift) % 26 + 97)
-            decrypted_name += shifted_letter
-        decrypted_name += " "
-    return decrypted_name
+def decrypt_name(words, shift):
+    return " ".join(["".join([chr((ord(letter) - 97 + shift) % 26 + 97) for letter in word]) for word in words])
+
+
+@parse_input(parser)
+def part1(inputs):
+    total = 0
+    for encrypted_name, sector_id, checksum in inputs:
+        if check_room(encrypted_name, checksum):
+            total += sector_id
+    return total
+
+
+@parse_input(parser)
+def part2(inputs):
+    for encrypted_name, sector_id, checksum in inputs:
+        if check_room(encrypted_name, checksum):
+            if "northpole" in decrypt_name(encrypted_name, sector_id):
+                return sector_id
+
+
+class Tests201604(unittest.TestCase):
+    def test_part1(self):
+        inputs = ("aaaaa-bbb-z-y-x-123[abxyz]\n"
+                  "a-b-c-d-e-f-g-h-987[abcde]\n"
+                  "not-a-real-room-404[oarel]\n"
+                  "totally-real-room-200[decoy]")
+        expected = 1514
+        self.assertEqual(expected, part1(inputs))
+
+    def test_decryption(self):
+        inputs = "qzmt-zixmtkozy-ivhz-343[zimth]"
+        expected = "very encrypted name"
+        self.assertEqual(expected, decrypt_name(*parser(inputs)[0][:2]))
 
 
 if __name__ == "__main__":
-    inputs = import_input("\n", parse)
-
-    score = 0
-    north_pole_room = ()
-    for encrypted_name, sector_id, checksum in inputs:
-        if check(encrypted_name, checksum):
-            score += sector_id
-            name = decrypt_name(encrypted_name, sector_id)
-            if "northpole" in name:
-                north_pole_room = (name, sector_id)
-            print(c(f"{encrypted_name} {sector_id} {checksum}", Color.GREEN))
-            print(name)
-        else:
-            print(c(f"{encrypted_name} {sector_id} {checksum}", Color.RED))
-        print()
-
-    print(f"The sum of the sector IDs of the valid rooms: {score}")
-    print(f"The sector ID of the room of North Pole objects: {north_pole_room}")
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

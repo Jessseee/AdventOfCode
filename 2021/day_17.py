@@ -15,13 +15,14 @@
 # But anyway, it might be useful to generate every possible starting velocity that makes the probe hit the target area.
 
 import re
+import unittest
 
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
-def launch_probe(x, y):
+def launch_probe(x, y, target, acc):
     pos = [0, 0]
     vel = [x, y]
     while pos[0] <= target[0][1] and pos[1] >= target[1][0]:
@@ -33,17 +34,35 @@ def launch_probe(x, y):
     return False
 
 
-if __name__ == "__main__":
-    inputs = import_input().read()
-    target = [(int(i), int(j)) for i, j in re.findall(r"(-?[0-9]+)..(-?[0-9]+)", inputs)]
-    max_height = (target[1][0] + 1) * (target[1][0] // 2)
+def parser(inputs):
+    return [(int(i), int(j)) for i, j in re.findall(r"(-?[0-9]+)..(-?[0-9]+)", inputs)]
+
+
+@parse_input(parser)
+def part1(target):
+    return (target[1][0] + 1) * (target[1][0] // 2)
+
+
+@parse_input(parser)
+def part2(target):
     acc = [-1, -1]
     hits = set()
-
     for x in range(0, 1 + target[0][1]):
         for y in range(target[1][0], -target[1][0]):
-            if launch_probe(x, y):
+            if launch_probe(x, y, target, acc):
                 hits.add((x, y))
+    return len(hits)
 
-    print("Maximum possible height:", max_height)
-    print("Number of possible trajectories:", len(hits))
+
+class Tests202117(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(45, part1("target area: x=20..30, y=-10..-5"))
+
+    def test_part2(self):
+        self.assertEqual(112, part2("target area: x=20..30, y=-10..-5"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

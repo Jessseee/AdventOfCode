@@ -1,4 +1,4 @@
-# Day 14 of Advent of Code 2021
+# Day 15 of Advent of Code 2021
 # Chiton
 
 # We've almost reached the exit of the cave, but the walls are getting closer together. Our submarine can barely still
@@ -15,13 +15,13 @@
 # visited it and set it to be the sum of the risk of the current node and the unvisited neighbour. Once we reach the
 # final target node we return the total risk score of the target node.
 
-from collections import defaultdict
+import unittest
 from heapq import heappop, heappush
 from math import inf
 
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def dijkstra(risk_map):
@@ -48,11 +48,31 @@ def dijkstra(risk_map):
     return scores[target]
 
 
-if __name__ == "__main__":
-    risk_map = np.array([list(map(int, line)) for line in import_input("\n")])
+def parser(inputs):
+    return np.array([list(map(int, line)) for line in inputs.split("\n")])
+
+
+@parse_input(parser)
+def part1(risk_map):
+    return dijkstra(risk_map)
+
+
+@parse_input(parser)
+def part2(risk_map):
     large_risk_map = np.array(
         [[(risk - 1 + dx + dy) % 9 + 1 for dx in range(5) for risk in row] for dy in range(5) for row in risk_map]
     )
+    return dijkstra(large_risk_map)
 
-    print("The safest path on the small map has a total risk score of:", c(dijkstra(risk_map), 31))
-    print("The safest path on the large map has a total risk score of:", c(dijkstra(large_risk_map), 31))
+
+class Tests202115(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "12\n34"
+        expected = (6, 73)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -10,11 +10,12 @@
 # with the lowest elevation.
 
 import string
+import unittest
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def parse_height_map(heightmap):
@@ -75,15 +76,35 @@ def plot_map(heightmap):
     plt.show()
 
 
-if __name__ == "__main__":
-    heightmap = np.array(import_input("\n", list))
-    heightmap, start, target = parse_height_map(heightmap)
+def parser(inputs):
+    heightmap = np.array(list(map(list, inputs.split("\n"))))
+    return parse_height_map(heightmap)
 
+
+@parse_input(parser)
+def part1(inputs):
+    heightmap, start, target = inputs
     linked_nodes, destination = find_path(heightmap, start, [target], lambda a, b: b > a + 1)
-    shortest_path = reconstruct_path(linked_nodes, destination)
-    print(f"The shortest path from the start location is: {result(shortest_path)}")
+    return reconstruct_path(linked_nodes, destination)
 
+
+@parse_input(parser)
+def part2(inputs):
+    heightmap, start, target = inputs
     lowest_points = {i for i, height in np.ndenumerate(heightmap) if height == 0}
     linked_nodes, destination = find_path(heightmap, target, lowest_points, lambda a, b: b + 1 < a)
-    shortest_path = reconstruct_path(linked_nodes, destination)
-    print(f"The shortest path from any of the lowest points on the map is: {result(shortest_path)}")
+    return reconstruct_path(linked_nodes, destination)
+
+
+class Tests202212(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(31, part1("Sabqponm\nabcryxxl\naccszExk\nacctuvwj\nabdefghi"))
+
+    def test_part2(self):
+        self.assertEqual(29, part2("Sabqponm\nabcryxxl\naccszExk\nacctuvwj\nabdefghi"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

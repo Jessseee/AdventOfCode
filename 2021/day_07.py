@@ -1,4 +1,4 @@
-# Day 7 of Advent of Code 2021
+# Day 07 of Advent of Code 2021
 # The Treachery of Whales
 
 # A giant whale has decided our submarine is its next meal, and it's much faster than we are. There's nowhere to run!
@@ -13,19 +13,30 @@
 # position of each crab. Crab submarines have limited fuel, so you need to find a way to make all of their
 # horizontal positions match while requiring them to spend as little fuel as possible.
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
+
+
+@parse_input(lambda x: list(map(int, x.split(","))))
+def part1(init_pos):
+    return min([sum([abs(pos - x) for pos in init_pos]) for x in range(max(init_pos) + 1)])
+
+
+@parse_input(lambda x: list(map(int, x.split(","))))
+def part2(init_pos):
+    return min([sum([abs(p - x) * (abs(p - x) + 1) // 2 for p in init_pos]) for x in range(max(init_pos) + 1)])
+
+
+class Tests202107(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(37, part1("16,1,2,0,4,2,7,1,2,14"))
+
+    def test_part2(self):
+        self.assertEqual(168, part2("16,1,2,0,4,2,7,1,2,14"))
+
 
 if __name__ == "__main__":
-    init_pos = import_input(",", int)
-
-    # First we figure out what the optimal position is for the crabs to align assuming linear fuel usage.
-    linear_fuel_use = min([sum([abs(pos - x) for pos in init_pos]) for x in range(max(init_pos) + 1)])
-    print(f"It costs the crabs {c('{:,}'.format(linear_fuel_use), 31)} fuel to align, assuming linear fuel usage.")
-
-    # After learning more about crab engineering we find out fuel usage is not linear but increases with n+1.
-    increasing_fuel_use = min(
-        [sum([abs(p - x) * (abs(p - x) + 1) // 2 for p in init_pos]) for x in range(max(init_pos) + 1)]
-    )
-    print(
-        f"It costs the crabs {c('{:,}'.format(increasing_fuel_use), 31)} fuel to align, assuming increasing fuel usage."
-    )
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

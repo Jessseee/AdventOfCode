@@ -38,3 +38,7 @@ profile = "black"
 
 [tool.black]
 line-length = 120
+
+[tool.pytest.ini_options]
+python_files = ["day_*.py", "test_*.py", "*_test.py"]
+addopts = "--import-mode=importlib"

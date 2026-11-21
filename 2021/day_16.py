@@ -32,96 +32,122 @@
 #     the number of sub-packets immediately contained by this packet.
 # Finally, after the length type ID bit and the 15-bit or 11-bit field, the sub-packets appear.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input
 
 
-class Packet:
-    def __init__(self, bits):
-        self.bits = bits
+def solve(inputs):
+    bits = "".join(["{0:04b}".format(int(char, 16)) for char in inputs])
+    operators = [np.sum, np.prod, np.min, np.max, int, np.greater, np.less, np.equal]
+    total_version = 0
 
-        self.pointer = 0
-        self.value = 0
-        self.sub_packets = []
+    class Packet:
+        def __init__(self, bits):
+            self.bits = bits
 
-        self.version = self.get_bits(3, True)
-        self.type = self.get_bits(3, True)
-        self.type_id = None if self.type == 4 else self.get_bits(1)
+            self.pointer = 0
+            self.value = 0
+            self.sub_packets = []
 
-        global operators
-        self.operator = operators[self.type]
+            self.version = self.get_bits(3, True)
+            self.type = self.get_bits(3, True)
+            self.type_id = None if self.type == 4 else self.get_bits(1)
 
-        global total_version
-        total_version += self.version
+            self.operator = operators[self.type]
 
-        self.value = self.literal_from_binary() if self.type == 4 else self.operator_from_binary()
+            nonlocal total_version
+            total_version += self.version
 
-    def print(self, depth=0):
-        if self.type == 4:
-            print("\t" * depth + f"<num v={self.value}/>")
-        else:
-            print("\t" * depth + f"<{self.operator.__name__} t={self.type_id}")
-            for packet in self.sub_packets:
-                packet.print(depth + 1)
-            print("\t" * depth + f"</{self.operator.__name__} v={self.value}>>")
+            self.value = self.literal_from_binary() if self.type == 4 else self.operator_from_binary()
 
-    # Pop a number of bits off of the packet's binary
-    def get_bits(self, length, to_int=False):
-        bits = self.bits[self.pointer : self.pointer + length]
-        self.pointer += length
-        return int(bits, 2) if to_int else bits
+        def print(self, depth=0):
+            if self.type == 4:
+                print("\t" * depth + f"<num v={self.value}/>")
+            else:
+                print("\t" * depth + f"<{self.operator.__name__} t={self.type_id}")
+                for packet in self.sub_packets:
+                    packet.print(depth + 1)
+                print("\t" * depth + f"</{self.operator.__name__} v={self.value}>>")
 
-    def literal_from_binary(self):
-        number = ""
-        while True:
-            start = self.get_bits(1)
-            number += self.get_bits(4)
-            if start == "0":
-                value = int(number, 2)
-                break
-        self.bits = self.bits[: self.pointer]
-        return value
+        # Pop a number of bits off of the packet's binary
+        def get_bits(self, length, to_int=False):
+            bits = self.bits[self.pointer : self.pointer + length]
+            self.pointer += length
+            return int(bits, 2) if to_int else bits
 
-    def operator_from_binary(self):
-        values = []
+        def literal_from_binary(self):
+            number = ""
+            while True:
+                start = self.get_bits(1)
+                number += self.get_bits(4)
+                if start == "0":
+                    value = int(number, 2)
+                    break
+            self.bits = self.bits[: self.pointer]
+            return value
 
-        # If length type ID is 0 then the next 15 bits are the length of the sub-packet
-        if self.type_id == "0":
-            sub_packet_length = self.get_bits(15, True)
-            while sub_packet_length > 0:
-                sub_packet = Packet(self.bits[self.pointer : self.pointer + sub_packet_length])
-                values.append(sub_packet.value)
-                self.sub_packets.append(sub_packet)
-                self.pointer += sub_packet.pointer
-                sub_packet_length -= sub_packet.pointer
+        def operator_from_binary(self):
+            values = []
 
-        # If length type ID is 1 then the next 11 bits are the number of sub-packets
-        elif self.type_id == "1":
-            nr_sub_packets = self.get_bits(11, True)
-            for _ in range(nr_sub_packets):
-                sub_packet = Packet(self.bits[self.pointer :])
-                values.append(sub_packet.value)
-                self.sub_packets.append(sub_packet)
-                self.pointer += sub_packet.pointer
+            # If length type ID is 0 then the next 15 bits are the length of the sub-packet
+            if self.type_id == "0":
+                sub_packet_length = self.get_bits(15, True)
+                while sub_packet_length > 0:
+                    sub_packet = Packet(self.bits[self.pointer : self.pointer + sub_packet_length])
+                    values.append(sub_packet.value)
+                    self.sub_packets.append(sub_packet)
+                    self.pointer += sub_packet.pointer
+                    sub_packet_length -= sub_packet.pointer
 
-        # apparently np.prod can have an integer overflow :(
-        if self.operator == np.prod:
-            value = self.operator(values, dtype=np.int64)
-        elif self.type < 4:
-            value = self.operator(values)
-        else:
-            value = self.operator(*values)
+            # If length type ID is 1 then the next 11 bits are the number of sub-packets
+            elif self.type_id == "1":
+                nr_sub_packets = self.get_bits(11, True)
+                for _ in range(nr_sub_packets):
+                    sub_packet = Packet(self.bits[self.pointer :])
+                    values.append(sub_packet.value)
+                    self.sub_packets.append(sub_packet)
+                    self.pointer += sub_packet.pointer
 
-        self.bits = self.bits[: self.pointer]
-        return value
+            # apparently np.prod can have an integer overflow :(
+            if self.operator == np.prod:
+                value = self.operator(values, dtype=np.int64)
+            elif self.type < 4:
+                value = self.operator(values)
+            else:
+                value = self.operator(*values)
+
+            self.bits = self.bits[: self.pointer]
+            return value
+
+    outer_packet = Packet(bits)
+    return total_version, outer_packet.value
+
+
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests202116(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(16, part1("8A004A801A8002F478"))
+
+    def test_part2(self):
+        self.assertEqual(3, part2("C200B40A82"))
+
+    def test_independent_decodes(self):
+        self.assertEqual(6, part1("D2FE28"))
+        self.assertEqual(16, part1("8A004A801A8002F478"))
+        self.assertEqual(6, part1("D2FE28"))
 
 
 if __name__ == "__main__":
-    bits = "".join(["{0:04b}".format(int(char, 16)) for char in import_input(example=False).read()])
-    operators = [np.sum, np.prod, np.min, np.max, int, np.greater, np.less, np.equal]
-    total_version = 0
-    outer_packet = Packet(bits)
-    outer_packet.print()
-    print("\nresult:", outer_packet.value)
-    print("total version:", total_version)
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -1,8 +1,10 @@
-# Day 18 Advent of Code
+# Day 18 of Advent of Code 2020
 # Weird maths
+import unittest
+
 import regex
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def solve_exp_with_parens(exp, solve_exp):
@@ -41,18 +43,35 @@ def solve_exp_addition_first(exp):
     return solve_exp_addition_first(exp)
 
 
-if __name__ == "__main__":
-    input = import_input().read().split("\n")
-    example_input = [
-        "9 + 14 * 19 + 14",
-        "1 + (2 * 3) + (4 * (5 + 6))",  # = 51
-        "2 * 3 + (4 * 5)",  # = 46
-        "5 + (8 * 3 + 9 + 3 * 4 * 3)",  # = 1445
-        "5 * 9 * (7 * 3 * 3 + 9 * 3 + (8 + 6 * 4))",  # = 669060
-    ]
+def replace_chrs(span, char, string):
+    return string[: span[0]] + char + string[span[1] :]
 
+
+@parse_input(lambda x: x.split("\n"))
+def solve(inputs, solve_exp):
     results = []
-    for expression in input:
-        results.append(solve_exp_with_parens(expression, solve_exp_addition_first))
-        print(c(f"\n{expression} = {results[-1]}\n\n", 32))
-    print(f"Sum of all results: {sum(list(map(int, results)))}")
+    for expression in inputs:
+        results.append(solve_exp_with_parens(expression, solve_exp))
+    return sum(list(map(int, results)))
+
+
+def part1(inputs):
+    return solve(inputs, solve_exp_ltr)
+
+
+def part2(inputs):
+    return solve(inputs, solve_exp_addition_first)
+
+
+class Tests202018(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(71, part1("1 + 2 * 3 + 4 * 5 + 6"))
+
+    def test_part2(self):
+        self.assertEqual(231, part2("1 + 2 * 3 + 4 * 5 + 6"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -1,4 +1,4 @@
-# Day 3 of Advent of Code 2023
+# Day 03 of Advent of Code 2023
 # Gear Ratios
 
 # The Elf leads us to a gondola. However, it seems to be broken, some parts are missing.
@@ -6,11 +6,13 @@
 # engine parts, which are any numbers adjacent to a symbol on the schematic. Followed by
 # finding the gear ratio, which is the product of two numbers adjacent to a '*' symbol.
 
+import re
+import unittest
 from itertools import product
 
 from numpy import prod
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def get_neighbours(position):
@@ -19,9 +21,8 @@ def get_neighbours(position):
     ]
 
 
-if __name__ == "__main__":
-    schematic = import_input("\n")
-
+@parse_input(lambda x: x.split("\n"))
+def solve(schematic):
     # Find position/span of numbers and symbols
     numbers, symbols = [], {}
     for row, string in enumerate(schematic):
@@ -32,7 +33,6 @@ if __name__ == "__main__":
             symbols[(row, match.start())] = match.group()
 
     # Find numbers neighbouring symbols
-    x_max, y_max = len(schematic[0]), len(schematic)
     sum_part_numbers = sum_gear_ratios = 0
     for position, symbol in symbols.items():
         neighbours = get_neighbours(position)
@@ -46,6 +46,36 @@ if __name__ == "__main__":
         # Add gear ratio if '*' symbol has exactly two neighbouring numbers
         if symbol == "*" and len(matches) == 2:
             sum_gear_ratios += prod(list(matches.values()))
+    return sum_part_numbers, sum_gear_ratios
 
-    print("Total sum of part numbers:", c(sum_part_numbers, Color.GREEN))
-    print("Total sum of gear ratios:", c(sum_gear_ratios, Color.GREEN))
+
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests202303(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(
+            4361,
+            part1(
+                "467..114..\n...*......\n..35..633.\n......#...\n617*......\n.....+.58.\n..592.....\n......755.\n...$.*....\n.664.598.."
+            ),
+        )
+
+    def test_part2(self):
+        self.assertEqual(
+            467835,
+            part2(
+                "467..114..\n...*......\n..35..633.\n......#...\n617*......\n.....+.58.\n..592.....\n......755.\n...$.*....\n.664.598.."
+            ),
+        )
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

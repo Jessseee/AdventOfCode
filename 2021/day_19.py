@@ -1,11 +1,11 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from itertools import combinations, permutations
+# Day 19 of Advent of Code 2021
+# Beacon Scanner
+import unittest
+from itertools import combinations
 
-import matplotlib.pyplot as plt
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def intersection(beacon1, beacon2):
@@ -29,20 +29,15 @@ def basis_diff(base, to_compare):
     return basis
 
 
-if __name__ == "__main__":
+def parser(inputs):
     scanners = [
-        [tuple(map(int, beacon.split(","))) for beacon in scanner.split("\n")[1:]] for scanner in import_input("\n\n")
+        [tuple(map(int, beacon.split(","))) for beacon in scanner.split("\n")[1:]] for scanner in inputs.split("\n\n")
     ]
-    for i, scanner in enumerate(scanners):
-        print(f"--- scanner {i} ---", scanner)
-        fig = plt.figure()
-        ax = plt.axes(projection="3d")
-        ax.scatter3D(0, 0, 0, color="red")
-        for beacon in scanner:
-            ax.scatter3D(*beacon, alpha=0.8, color="blue")
-        plt.title(f"--- scanner {i} ---")
-        # plt.show()
+    return scanners
 
+
+@parse_input(parser)
+def part1(scanners):
     # First calculate the distances between every beacon for each scanner
     scanner_beacon_dists = []
     for scanner in scanners:
@@ -68,7 +63,6 @@ if __name__ == "__main__":
         if len(matching_beacons) >= 12:
             scanner_matching_beacons[(i, j)] = matching_beacons
 
-    print()
     scanner_rel_base = {}
     for key, matches in scanner_matching_beacons.items():
         match1, match2 = matches[:2]
@@ -77,6 +71,18 @@ if __name__ == "__main__":
         basis = basis_diff(base, to_compare)
         x, y, z = basis[0] * match1[1], basis[1] * match1[1], basis[2] * match1[1]
         x, y, z = x[x.nonzero()][0], y[y.nonzero()][0], z[z.nonzero()][0]
-        print(key, basis, match1[0] - np.array([x, y, z]))
         scanner_rel_base[key] = (match1[0] - np.array([x, y, z]), basis)
     # print(scanner_rel_base)
+    return scanner_rel_base
+
+
+class Tests202119(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "--- scanner 0 ---\n0,0,0\n1,2,3"
+        expected = {}
+        self.assertEqual(expected, part1(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))

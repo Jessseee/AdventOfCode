@@ -1,4 +1,4 @@
-# Day 3 of Advent of Code 2022
+# Day 03 of Advent of Code 2022
 # Rucksack Reorganization
 
 # Unfortunately, one elf did not follow the instruction while packing the rucksacks
@@ -10,8 +10,9 @@
 # These can be found as an item which is common between a group of three rucksacks.
 
 import string
+import unittest
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def compartmentalize(rucksack):
@@ -47,9 +48,25 @@ def compare_rucksacks(all_rucksacks, n=1):
     return score
 
 
+@parse_input(lambda x: x.split("\n"))
+def part1(rucksacks):
+    return compare_rucksacks(rucksacks, 1)
+
+
+@parse_input(lambda x: x.split("\n"))
+def part2(rucksacks):
+    return compare_rucksacks(rucksacks, 3)
+
+
+class Tests202203(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(16, part1("vJrwpWtwJgWrhcsFMMfFFhFp"))
+
+    def test_part2(self):
+        self.assertEqual(18, part2("vJrwpWtwJgWrhcsFMMfFFhFp\njqHRNqRjqzjGDLGLrsFMfFZSrLrFZsSL\nPmmdzqPrVvPwwTWBwg"))
+
+
 if __name__ == "__main__":
-    rucksacks = import_input("\n")
-
-    print("Score of common items in rucksack compartments: ", c(compare_rucksacks(rucksacks, 1), Color.GREEN))
-
-    print("Score of common items in groups of three rucksacks: ", c(compare_rucksacks(rucksacks, 3), Color.GREEN))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

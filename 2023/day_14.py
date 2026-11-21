@@ -10,9 +10,11 @@
 # support beams seems to be damaged. Our task is to first test the beam by tilting the control panel and
 # measuring the load on the beam.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def roll(rocks):
@@ -58,11 +60,37 @@ def load_after_cycles(rocks, max_cycles):
     return calculate_load(rocks)
 
 
+@parse_input(lambda x: np.array(list(map(list, x.split("\n")))))
+def part1(rocks):
+    return calculate_load(np.rot90(roll(rocks), 1))
+
+
+@parse_input(lambda x: np.array(list(map(list, x.split("\n")))))
+def part2(rocks):
+    # The original script tilted north before starting its cycle calculation.
+    roll(rocks)
+    return load_after_cycles(rocks, 1000000000)
+
+
+class Tests202314(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(
+            136,
+            part1(
+                "O....#....\nO.OO#....#\n.....##...\nOO.#O....O\n.O.....O#.\nO.#..O.#.#\n..O..#O..O\n.......O..\n#....###..\n#OO..#...."
+            ),
+        )
+
+    def test_part2(self):
+        self.assertEqual(
+            64,
+            part2(
+                "O....#....\nO.OO#....#\n.....##...\nOO.#O....O\n.O.....O#.\nO.#..O.#.#\n..O..#O..O\n.......O..\n#....###..\n#OO..#...."
+            ),
+        )
+
+
 if __name__ == "__main__":
-    rocks = np.array(import_input("\n", list))
-
-    load = calculate_load(np.rot90(roll(rocks), 1))
-    print("Load after tilting north:", c(load, Color.GREEN))
-
-    load = load_after_cycles(rocks, 1000000000)
-    print(f"Load after 1000000000 cycles:", c(load, Color.GREEN))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

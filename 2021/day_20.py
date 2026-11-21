@@ -15,17 +15,18 @@
 # dark pixels. We can keep enhancing our input image by running the result through the same image enhancement algorithm
 # until we are satisfied with the result.
 
-import matplotlib.pyplot as plt
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input
 
-if __name__ == "__main__":
-    algorithm, input_image = import_input("\n\n")
+
+def solve(inputs, n):
+    algorithm, input_image = inputs.split("\n\n")
     algorithm = np.array([char == "#" for char in algorithm])
     input_image = np.array([[char == "#" for char in line] for line in input_image.split("\n")])
 
-    n = 50
     enhanced_image = input_image.copy()
     for step in range(n):
         # to make sure we also apply our filter to the outermost pixels of the "infinite" image we pad the image
@@ -42,12 +43,26 @@ if __name__ == "__main__":
             new_image[x, y] = new_pixel
         # cut off the unused padding to keep the image as small as possible.
         enhanced_image = new_image[1:-1, 1:-1]
-        print("step:", step + 1, "| number of lights:", np.sum(enhanced_image))
+    return np.sum(enhanced_image)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, sharex="all", sharey="all")
-    diff = (np.array(enhanced_image.shape[0]) - np.array(input_image.shape)) // 2
-    ax1.imshow(np.pad(input_image, diff))
-    ax1.set_title("Input Image", fontsize=14, weight="bold")
-    ax2.imshow(enhanced_image)
-    ax2.set_title(f"After {n} Steps", fontsize=14, weight="bold")
-    plt.show()
+
+def part1(inputs):
+    return solve(inputs, 2)
+
+
+def part2(inputs):
+    return solve(inputs, 50)
+
+
+class Tests202120(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(0, part1("." * 512 + "\n\n#"))
+
+    def test_part2(self):
+        self.assertEqual(0, part2("." * 512 + "\n\n#"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

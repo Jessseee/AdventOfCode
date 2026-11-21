@@ -1,4 +1,4 @@
-# Day 5 of Advent of Code 2023
+# Day 05 of Advent of Code 2023
 # If You Give A Seed A Fertilizer
 
 # We take a boat further onto Island Island to find a gardener that is supposed to know
@@ -9,17 +9,17 @@
 # It describes what seeds to plant, what fertilizer to use, where to plant the seeds, and so on.
 # Our job is to find out what seeds are supposed to be planted in what location for the best yield.
 
-from datetime import timedelta
-from timeit import default_timer as timer
+import re
+import unittest
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def get_numbers(line):
     return list(map(int, re.findall(r"\d+", line)))
 
 
-def get_seed_for_location(location):
+def get_seed_for_location(location, mappings):
     seed = location
     for mapping in mappings:
         for (dst_min, dst_max), (src_min, src_max) in mapping:
@@ -40,21 +40,39 @@ def create_mappings(inputs):
     return mappings
 
 
-if __name__ == "__main__":
-    inputs = import_input("\n\n")
+def parser(inputs):
+    inputs = inputs.split("\n\n")
     seeds = get_numbers(inputs.pop(0))
     mappings = create_mappings(inputs)
+    return seeds, mappings
 
+
+@parse_input(parser)
+def part1(inputs):
+    seeds, mappings = inputs
     locations = []
     for seed in seeds:
-        locations.append(get_seed_for_location(seed)[0])
-    print("The lowest location number:", c(min(locations), Color.GREEN))
+        locations.append(get_seed_for_location(seed, mappings)[0])
+    return min(locations)
 
-    # This might take a couple of minutes XD
-    start = timer()
+
+@parse_input(parser)
+def part2(inputs):
+    seeds, mappings = inputs
     for loc in range(max([max(dst) for src, dst in mappings[-1]])):
-        print(f"\r{timedelta(seconds=(timer() - start))}", end="")
-        location, seed = get_seed_for_location(loc)
+        location, seed = get_seed_for_location(loc, mappings)
         if any([seeds[i] <= seed <= seeds[i] + seeds[i + 1] for i in range(0, len(seeds), 2)]):
-            print(f"\rseed {seed} -> location: {c(location, Color.GREEN)}")
-            break
+            return location
+
+
+class Tests202305(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "seeds: 5 2\n\nseed-to-soil map:\n10 5 2"
+        expected = (2, 5)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

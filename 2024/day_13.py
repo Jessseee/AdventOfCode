@@ -62,7 +62,7 @@ class Tests202413(unittest.TestCase):
         self.assertEqual(expected, part1(self.inputs))
 
     def test_part2(self):
-        expected = None
+        expected = 875318608908
         self.assertEqual(expected, part2(self.inputs))
 
 

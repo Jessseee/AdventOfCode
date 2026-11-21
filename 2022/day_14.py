@@ -5,13 +5,13 @@
 # caves the ground starts rumbling and sand starts flowing into the cave. Our job is to find out where the
 # sand will settle down.
 
+import unittest
 from enum import IntEnum
 from math import inf
 
-import matplotlib.pyplot as plt
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 class Cell(IntEnum):
@@ -74,9 +74,6 @@ class Cave:
             self.cells[grain["row"], grain["col"]] = Cell.SAND
 
     def finish(self):
-        plt.imshow(self.cells)
-        plt.axis("off")
-        plt.show()
         return len(self.sand) - 1
 
 
@@ -84,10 +81,27 @@ def parse_path(path):
     return [list(map(int, point.split(","))) for point in path.split(" -> ")]
 
 
-if __name__ == "__main__":
-    paths = import_input("\n", parse_path)
-
+@parse_input(lambda x: list(map(parse_path, x.split("\n"))))
+def part1(paths):
     cave = Cave(paths, False)
-    print(f"{cave.drop_sand()} grains of sand have come to rest (without floor).")
+    return cave.drop_sand()
+
+
+@parse_input(lambda x: list(map(parse_path, x.split("\n"))))
+def part2(paths):
     cave = Cave(paths, True)
-    print(f"{cave.drop_sand()} grains of sand have come to rest (with floor).")
+    return cave.drop_sand()
+
+
+class Tests202214(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(24, part1("498,4 -> 498,6 -> 496,6\n503,4 -> 502,4 -> 502,9 -> 494,9"))
+
+    def test_part2(self):
+        self.assertEqual(93, part2("498,4 -> 498,6 -> 496,6\n503,4 -> 502,4 -> 502,9 -> 494,9"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

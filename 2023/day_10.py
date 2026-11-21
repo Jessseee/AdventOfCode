@@ -12,7 +12,9 @@
 
 from __future__ import annotations
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 class Pipes:
@@ -83,9 +85,27 @@ class Pipes:
         )
 
 
-if __name__ == "__main__":
-    pipes = Pipes(import_input().read())
+@parse_input(Pipes)
+def part1(pipes):
     loop, area = pipes.get_loop()
-    print(pipes)
-    print("Length of loop:", len(loop) // 2)
-    print("Tiles enclosed by loop:", area - len(loop) // 2 + 1)  # https://en.wikipedia.org/wiki/Pick%27s_theorem
+    return len(loop) // 2
+
+
+@parse_input(Pipes)
+def part2(pipes):
+    loop, area = pipes.get_loop()
+    return area - len(loop) // 2 + 1  # https://en.wikipedia.org/wiki/Pick%27s_theorem
+
+
+class Tests202310(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(4, part1(".....\n.S-7.\n.|.|.\n.L-J.\n....."))
+
+    def test_part2(self):
+        self.assertEqual(1, part2(".....\n.S-7.\n.|.|.\n.L-J.\n....."))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

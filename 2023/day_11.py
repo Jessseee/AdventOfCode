@@ -7,11 +7,13 @@
 # we can help him with today's observation analysis. Our task is to calculate the distance
 # between stars taking into account an amount of cosmic expansion in the empty space between.
 
+import unittest
 from itertools import combinations
 
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import manhattan_distance
 
 
 def get_expansion(star_map, expansion):
@@ -36,14 +38,28 @@ def sum_distances(stars):
     return distance
 
 
-if __name__ == "__main__":
-    star_map = np.array(import_input("\n", lambda row: [x == "#" for x in row]))
+def parser(inputs):
+    return np.array([[x == "#" for x in row] for row in inputs.split("\n")])
 
-    print(
-        "Sum of the distance between all stars (small expansion):    ",
-        c(sum_distances(get_stars(star_map, 2)), Color.GREEN),
-    )
-    print(
-        "Sum of the distance between all stars (large expansion):",
-        c(sum_distances(get_stars(star_map, 100000)), Color.GREEN),
-    )
+
+@parse_input(parser)
+def part1(star_map):
+    return sum_distances(get_stars(star_map, 2))
+
+
+@parse_input(parser)
+def part2(star_map):
+    return sum_distances(get_stars(star_map, 100000))
+
+
+class Tests202311(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "#..\n...\n..#"
+        expected = (6, 200002)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

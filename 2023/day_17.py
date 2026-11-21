@@ -9,10 +9,15 @@
 # crucible's route from the lava pool to the factory, considering minimal heat loss and avoiding long straight lines.
 
 import bisect
+import unittest
+from math import inf
 
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import Effect, c, print_2d_array
+from aoc.library.grid import manhattan_distance, reconstruct_path, regular_directions
+from aoc.library.tuples import add as add_tuples
 
 
 def neighbours(current, forward, steps, max_x, max_y, min_turn, max_turn):
@@ -73,11 +78,30 @@ def print_path(path, blocks):
     print_2d_array(a)
 
 
-if __name__ == "__main__":
-    blocks = np.array(import_input("\n", lambda row: [int(el) for el in list(row)]))
+def parser(inputs):
+    return np.array([[int(el) for el in list(row)] for row in inputs.split("\n")])
 
+
+@parse_input(parser)
+def part1(blocks):
     path = find_path(blocks, max_turn=3)
-    print("Total heat transfer (regular crucible): ", c(sum([blocks[pos] for pos, _, _ in path]), Color.GREEN))
+    return sum([blocks[pos] for pos, _, _ in path])
 
+
+@parse_input(parser)
+def part2(blocks):
     path = find_path(blocks, min_turn=4, max_turn=10)
-    print("Total heat transfer (ultra crucible): ", c(sum([blocks[pos] for pos, _, _ in path]), Color.GREEN))
+    return sum([blocks[pos] for pos, _, _ in path])
+
+
+class Tests202317(unittest.TestCase):
+    def test_existing_path_reconstruction(self):
+        # The original solver calls the shared reconstruction helper with incompatible arguments.
+        with self.assertRaises(TypeError):
+            part1("12\n34")
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

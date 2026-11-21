@@ -1,4 +1,4 @@
-# Day 8 of Advent of Code 2022
+# Day 08 of Advent of Code 2022
 # Treetop Tree House
 
 # The expedition comes across a peculiar patch of tall trees carefully planted in a grid. It happens
@@ -7,12 +7,17 @@
 # We first count the number of visible trees. However, we also want a scenic view. So, next we grade
 # each tree with a scenic score and build our tree house in the most scenic tree.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import regular_directions
+from aoc.library.tuples import sub as sub_tuples
 
-if __name__ == "__main__":
-    forest = np.array(import_input("\n", lambda line: [int(char) for char in line]))
+
+@parse_input(lambda x: np.array([[int(char) for char in line] for line in x.split("\n")]))
+def solve(forest):
     directions = regular_directions()
 
     def look_in_direction(position, height, direction):
@@ -45,6 +50,26 @@ if __name__ == "__main__":
             visible_trees += 1
         scenic_scores.append(scenic_score)
     top_scenic_score = max(scenic_scores)
+    return visible_trees, top_scenic_score
 
-    print(result(visible_trees), "trees are visible from the edge of the forest.")
-    print("The highest scenic score of any tree:", result(top_scenic_score))
+
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests202208(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(21, part1("30373\n25512\n65332\n33549\n35390"))
+
+    def test_part2(self):
+        self.assertEqual(8, part2("30373\n25512\n65332\n33549\n35390"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

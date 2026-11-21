@@ -1,12 +1,10 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
+# Day 08 of Advent of Code 2017
+# I Heard You Like Registers
 import operator
+import unittest
 from collections import defaultdict
-from dataclasses import dataclass
 
-from pydantic import validate_arguments
-
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 ops = {
     ">": operator.gt,
@@ -46,16 +44,37 @@ class Instruction:
         self.memory = memory
 
     def execute(self):
-        if self.condition(memory):
-            self.memory = self.action(memory)
+        if self.condition(self.memory):
+            self.memory = self.action(self.memory)
 
 
-if __name__ == "__main__":
-    inputs = import_input("\n")
+@parse_input(lambda x: x.split("\n"))
+def solve(inputs):
     memory = defaultdict(lambda: 0)
     highest = 0
     for line in inputs:
         Instruction(line, memory).execute()
         highest = max(highest, max(memory.values()))
-    print(f"The highest value in memory during execution was: {c(highest, 31)}.")
-    print(f"The highest value in memory after execution is: {c(max(memory.values()), 31)}.")
+    return max(memory.values()), highest
+
+
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests201708(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(1, part1("b inc 5 if a > 1\na inc 1 if b < 5\nc dec -10 if a >= 1\nc inc -20 if c == 10"))
+
+    def test_part2(self):
+        self.assertEqual(10, part2("b inc 5 if a > 1\na inc 1 if b < 5\nc dec -10 if a >= 1\nc inc -20 if c == 10"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

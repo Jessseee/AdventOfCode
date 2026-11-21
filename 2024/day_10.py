@@ -3,7 +3,8 @@
 
 import unittest
 
-from aoc.helpers import import_input, parse_input, get_neighbours_within_bound
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import get_neighbours_within_bound
 
 
 def parser(grid):

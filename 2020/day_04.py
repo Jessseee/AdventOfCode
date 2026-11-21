@@ -1,8 +1,10 @@
-# Day 4 Advent of Code
+# Day 04 of Advent of Code 2020
 # Passport validation
 import re
+import unittest
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import c
 
 
 def scan_passports(input, validate):
@@ -74,18 +76,38 @@ def print_passports(valid_passports, invalid_passports, print_all=False):
             print("\n")
 
 
+REQUIRED_KEYS = {
+    "pid": r"\b\d{9}\b",
+    "byr": r"19[2-9]\d|200[0-2]",
+    "iyr": r"20(1\d|20)",
+    "eyr": r"20(2\d|30)",
+    "hgt": r"1([5-8]\d|9[0-3])cm|(59|6\d|7[0-6])in",
+    "hcl": r"#[0-9a-f]{6}",
+    "ecl": r"amb|blu|brn|gry|grn|hzl|oth",
+}
+
+
+@parse_input(lambda x: x.split("\n\n"))
+def part1(passports):
+    valid, invalid = scan_passports(passports, check_required_fields)
+    return len(valid)
+
+
+@parse_input(lambda x: x.split("\n\n"))
+def part2(passports):
+    valid, invalid = scan_passports(passports, validate_fields)
+    return len(valid)
+
+
+class Tests202004(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(0, part1("byr:2000"))
+
+    def test_part2(self):
+        self.assertEqual(0, part2("byr:2000"))
+
+
 if __name__ == "__main__":
-    REQUIRED_KEYS = {
-        "pid": r"\b\d{9}\b",
-        "byr": r"19[2-9]\d|200[0-2]",
-        "iyr": r"20(1\d|20)",
-        "eyr": r"20(2\d|30)",
-        "hgt": r"1([5-8]\d|9[0-3])cm|(59|6\d|7[0-6])in",
-        "hcl": r"#[0-9a-f]{6}",
-        "ecl": r"amb|blu|brn|gry|grn|hzl|oth",
-    }
-    passports = import_input().read().split("\n\n")
-    print("Check required fields:")
-    scan_passports(passports, check_required_fields)
-    print("\nCheck required fields and validity:")
-    scan_passports(passports, validate_fields)
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

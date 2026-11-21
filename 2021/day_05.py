@@ -1,4 +1,4 @@
-# Day 5 of Advent of Code 2021
+# Day 05 of Advent of Code 2021
 # Hydrothermal Venture
 
 # We came across a field of hydrothermal vents on the ocean floor!
@@ -10,11 +10,12 @@
 # It is important to find the positions where multiple vents overlap,
 # so we know what areas to avoid.
 
+import unittest
 from collections import Counter
 
 import matplotlib.pyplot as plt
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def get_points(inputs):
@@ -36,9 +37,24 @@ def plt_vents(inputs):
     plt.show()
 
 
-if __name__ == "__main__":
-    inputs = [[tuple(int(num) for num in p.split(",")) for p in line.split(" -> ")] for line in import_input("\n")]
+def parser(inputs):
+    return [[tuple(int(num) for num in p.split(",")) for p in line.split(" -> ")] for line in inputs.split("\n")]
+
+
+@parse_input(parser)
+def part2(inputs):
     points = get_points(inputs)
     overlap = Counter({k: c for k, c in Counter(points).items() if c > 1})
-    print(f"There are {len(overlap)} dangerous areas where vents overlap")
-    plt_vents(inputs)
+    return len(overlap)
+
+
+class Tests202105(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "0,9 -> 5,9\n8,0 -> 0,8\n9,4 -> 3,4\n2,2 -> 2,1\n7,0 -> 7,4\n6,4 -> 2,0\n0,9 -> 2,9\n3,4 -> 1,4\n0,0 -> 8,8\n5,5 -> 8,2"
+        expected = 12
+        self.assertEqual(expected, part2(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 2:", part2(inputs))

@@ -3,7 +3,7 @@
 import heapq
 from collections import deque
 from math import inf
-from typing import Callable
+from typing import Callable, Any
 
 from aoc.library.tuples import add
 
@@ -24,7 +24,7 @@ def regular_directions(
 
 def cardinal_directions(
     as_dict=False, names=("n", "ne", "se", "s", "sw", "nw")
-) -> dict[str: tuple[int, int]] | list[tuple[int, int]]:
+) -> dict[str, tuple[int, int]] | list[tuple[int, int]]:
     """
     Get all eight cardinal directions in clockwise order.
 
@@ -38,7 +38,7 @@ def cardinal_directions(
 
 def hexagonal_directions(
     as_dict=False, names=("n", "ne", "se", "s", "sw", "nw")
-) -> dict[str: tuple[int, int]] | list[tuple[int, int]]:
+) -> dict[str, tuple[int, int]] | list[tuple[int, int]]:
     """
     Get all six hexagonal directions in clockwise order.
     source: https://www.redblobgames.com/grids/hexagons/#neighbors-axial
@@ -99,7 +99,7 @@ def get_neighbours_within_bound(
 
 
 def reconstruct_path(
-        connections: dict[tuple[int, int]], current: tuple[int, int]
+        connections: dict[Any, tuple[int, int]], current: tuple[int, int]
 ) -> list[tuple[int, int]]:
     """Reconstruct a path from a directional graph."""
     shortest_path = [current]
@@ -192,7 +192,7 @@ def breadth_first_search(
         start: tuple[int, int],
         target: tuple[int, int],
         neighbours=get_neighbours
-) -> list[tuple[int, int]]:
+) -> list[tuple[int, int]] | None:
     """
     Implementation of Breadth First Search (BFS).
 
@@ -212,13 +212,14 @@ def breadth_first_search(
                 explored.add(neighbour)
                 connections[neighbour] = current
                 to_visit.appendleft(neighbour)
+    return None
 
 
 def depth_first_search(
         start: tuple[int, int],
         target: tuple[int, int],
         neighbours=get_neighbours
-) -> list[tuple[int, int]]:
+) -> list[tuple[int, int]] | None:
     """
     Implementation of Depth First Search (DFS).
 
@@ -238,6 +239,7 @@ def depth_first_search(
                 explored.add(neighbour)
                 connections[neighbour] = current
                 to_visit.append(neighbour)
+    return None
 
 
 def flood_fill(
@@ -250,7 +252,7 @@ def flood_fill(
 
     :param start: A starting node.
     :param max_distance: The maximum number of steps away from the starting node to explore.
-    :neighbours: A function to determine the neighbours of a node.
+    :param neighbours: A function to determine the neighbours of a node.
     """
     to_visit = deque([(0, start)])
     explored = {start}

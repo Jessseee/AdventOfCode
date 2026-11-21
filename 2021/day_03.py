@@ -1,13 +1,14 @@
-# Day 3 of Advent of Code 2021
+# Day 03 of Advent of Code 2021
 # Binary Diagnostic
 
 # The submarine has been making some odd creaking noises, so we ask it to produce a diagnostic report just in case.
 # The diagnostic report consists of a list of binary numbers which, when decoded properly, can tell you many useful
 # things about the conditions of the submarine.
 
+import unittest
 from collections import Counter
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def find_power_consumption(inputs):
@@ -47,27 +48,32 @@ def find_rating(inputs: list, crit: int) -> int:
     return int(inputs[0], 2)
 
 
-if __name__ == "__main__":
-    inputs = import_input("\n")
+@parse_input(lambda x: x.split("\n"))
+def part1(inputs):
+    return find_power_consumption(inputs)
 
-    # The first parameter to check is the power consumption.
-    # We need to use the binary numbers in the diagnostic report to generate two new binary numbers
-    # (gamma & epsilon) The power consumption can then be found by multiplying the these two rates.
 
-    # Each bit in the gamma rate can be determined by finding the most common
-    # bit in the corresponding position of all numbers in the diagnostic report.
-    print(f"The power consumption: {c('{:,}'.format(find_power_consumption(inputs)), 32)}")
-
-    # Next, we should verify the life support rating, which can be determined by
-    # multiplying the oxygen generator rating by the CO2 scrubber rating.
-
-    # We start with the full list of binary numbers and consider just the first bit
-    # and select bits by the bit criteria of each rating.
-
-    # For the oxygen generator rating we keep the most common value in the current bit
-    # position and for the C02 scrubber rating we keep the least common value.
-
-    # Finally, we take the product of the ratings to get the life support rating.
+@parse_input(lambda x: x.split("\n"))
+def part2(inputs):
     oxygen_rating = find_rating(inputs, 0)
     c02_rating = find_rating(inputs, -1)
-    print(f"The life support rating: {c('{:,}'.format(oxygen_rating * c02_rating), 32)}")
+    return oxygen_rating * c02_rating
+
+
+class Tests202103(unittest.TestCase):
+    def test_part2(self):
+        self.assertEqual(
+            230, part2("00100\n11110\n10110\n10111\n10101\n01111\n00111\n11100\n10000\n11001\n00010\n01010")
+        )
+
+    def test_existing_fixed_bit_width(self):
+        # Preserve the existing 12-bit calculation for shorter inputs.
+        inputs = "00100\n11110\n10110\n10111\n10101\n01111\n00111\n11100\n10000\n11001\n00010\n01010"
+        expected = 3244032
+        self.assertEqual(expected, part1(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

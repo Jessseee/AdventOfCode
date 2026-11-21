@@ -1,16 +1,16 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from aoc.helpers import *
+# Day 12 of Advent of Code 2016
+# Leonardo's Monorail
 
-registers = {"a": 0, "b": 0, "c": 0, "d": 0}
+import unittest
 
-
-def reg_or_int(value):
-    return int(value) if value.isnumeric() else registers[value]
+from aoc.helpers import import_input, parse_input
 
 
-if __name__ == "__main__":
-    instructions = import_input("\n", lambda x: x.split(" "))
+@parse_input(lambda x: [x.split(" ") for x in x.split("\n")])
+def solve(instructions, registers):
+    def reg_or_int(value):
+        return int(value) if value.isnumeric() else registers[value]
+
     cursor = 0
     step = 0
     while cursor < len(instructions):
@@ -27,6 +27,30 @@ if __name__ == "__main__":
                 registers[values[0]] -= 1
         cursor += 1
         step += 1
-        if step % 10000 == 0:
-            print("\rregisters:", registers, end="")
-    print("\rregisters:", registers)
+    return registers["a"]
+
+
+def part1(instructions):
+    return solve(instructions, {"a": 0, "b": 0, "c": 0, "d": 0})
+
+
+def part2(instructions):
+    return solve(instructions, {"a": 0, "b": 0, "c": 1, "d": 0})
+
+
+class Tests201612(unittest.TestCase):
+    inputs = "cpy 41 a\ninc a\ninc a\ndec a\njnz a 2\ndec a"
+
+    def test_part1(self):
+        expected = 42
+        self.assertEqual(expected, part1(self.inputs))
+
+    def test_part2(self):
+        expected = 42
+        self.assertEqual(expected, part2(self.inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

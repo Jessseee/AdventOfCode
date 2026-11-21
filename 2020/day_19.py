@@ -1,8 +1,10 @@
-# Day 19 Advent of Code
+# Day 19 of Advent of Code 2020
 # Here there be sea monsters
 import re
+import unittest
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import c
 
 
 def parse_rule(rule, rules, found):
@@ -29,16 +31,29 @@ def apply_rule(rule_regex, messages):
     return sum([re.match(rule_regex, message) is not None for message in messages])
 
 
-if __name__ == "__main__":
-    # rules = {'0': ['4', '1', '5'], '1': ['2', '3', '|', '3', '2'], '2': ['4', '4', '|', '5', '5'], '3': ['4', '5', '|', '5', '4'], '4': ['a'], '5': ['b']}
-    # messages = ['ababbb', 'bababa', 'abbbab', 'aaabbb', 'aaaabbb']
-    rules, messages = import_input().read().split("\n\n")
+def parser(inputs):
+    rules, messages = inputs.split("\n\n")
     rules = {
         index: nums.split(" ") for index, nums in [rule.split(": ") for rule in rules.replace('"', "").split("\n")]
     }
+    return rules, messages
 
+
+@parse_input(parser)
+def part1(inputs):
+    rules, messages = inputs
     rule_pattern = parse_rule(rules["0"], rules, {})
     rule_regex = re.compile(rule_pattern)
-    print(f"0\t\t{rules.get('0')}\t", rule_pattern)
-    print(len(messages))
-    print(apply_rule(rule_regex, messages))
+    return apply_rule(rule_regex, messages)
+
+
+class Tests202019(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = '0: 1\n1: "a"\n\na\nb\na'
+        expected = 2
+        self.assertEqual(expected, part1(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))

@@ -1,6 +1,8 @@
-# Day 2 of Advent of Code
+# Day 02 of Advent of Code 2020
 # Toboggan Corporation password policy checker
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 # Part one
@@ -40,12 +42,25 @@ def dissect_line(line):
     return first_limit, second_limit, char, password
 
 
+@parse_input(lambda x: x.splitlines(keepends=True))
+def part1(lines):
+    return sled_rental_pswd_policy_checker(lines)
+
+
+@parse_input(lambda x: x.splitlines(keepends=True))
+def part2(lines):
+    return toboggan_corp_pswd_policy_checker(lines)
+
+
+class Tests202002(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(2, part1("1-3 a: abcde\n1-3 b: cdefg\n2-9 c: ccccccccc"))
+
+    def test_part2(self):
+        self.assertEqual(1, part2("1-3 a: abcde\n1-3 b: cdefg\n2-9 c: ccccccccc"))
+
+
 if __name__ == "__main__":
-    lines = import_input().readlines()
-    print(
-        f"Number of valid passwords:\n"
-        f"According to sled rental password's policy: "
-        f"{c(sled_rental_pswd_policy_checker(lines), 31)}\n"
-        f"According to Toboggan Corporation's password policy: "
-        f"{c(toboggan_corp_pswd_policy_checker(lines), 31)}"
-    )
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

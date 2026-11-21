@@ -10,7 +10,9 @@
 # Our job is to find out what the values of register X are during the execution of a given
 # program and what the resulting image on the screen should look like.
 
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 class AddX:
@@ -28,8 +30,8 @@ class AddX:
         return f"addx {self.value}"
 
 
-if __name__ == "__main__":
-    instructions = import_input("\n")
+@parse_input(lambda x: x.split("\n"))
+def solve(instructions):
     X = 1
     crt = []
     cycle = 1
@@ -39,11 +41,9 @@ if __name__ == "__main__":
         if current_operation is None and len(instructions) > 0:
             instruction = instructions.pop(0).split(" ")
             if instruction[0] == "noop":
-                print(f"Start cycle  {cycle}: begin executing noop")
                 pass
             elif instruction[0] == "addx":
                 current_operation = AddX(int(instruction[1]))
-                print(f"Start cycle  {cycle}: begin executing {current_operation}")
 
         if (cycle - 20) % 40 == 0 or cycle == 20:
             signal_strengths.append(cycle * X)
@@ -51,20 +51,33 @@ if __name__ == "__main__":
         pixel = (cycle - 1) % 40
         if pixel == 0:
             crt.append([])
-        crt[-1].append(result("0") if pixel in range(X - 1, X + 2) else " ")
-
-        print(f"During cycle {cycle}: draw pixel in position {pixel}")
-        print("Current CRT row:", "".join(crt[-1]))
+        crt[-1].append("0" if pixel in range(X - 1, X + 2) else " ")
 
         if current_operation is not None and current_operation.finished():
             X += current_operation.value
-            print(f"End of cycle {cycle}: finish executing {current_operation} (X is now {X})")
             current_operation = None
 
         cycle += 1
-        print()
+    return sum(signal_strengths), "\n".join("".join(row) for row in crt)
 
-    print(f"The sum of the signal strengths is: {result(sum(signal_strengths))}\n")
 
-    print("The final rendered image:")
-    print_2d_array(crt)
+def part1(inputs):
+    return solve(inputs)[0]
+
+
+def part2(inputs):
+    return solve(inputs)[1]
+
+
+class Tests202210(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(0, part1("noop\naddx 3\naddx -5"))
+
+    def test_part2(self):
+        self.assertEqual("00000", part2("noop\naddx 3\naddx -5"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

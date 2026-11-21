@@ -1,8 +1,8 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from dataclasses import field
+# Day 12 of Advent of Code 2017
+# Digital Plumber
+import unittest
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 class Network:
@@ -32,8 +32,25 @@ class Network:
         return group
 
 
+@parse_input(lambda x: Network(x.split("\n")))
+def part1(network):
+    return len(network.find_group(0))
+
+
+@parse_input(lambda x: Network(x.split("\n")))
+def part2(network):
+    return len(network.find_groups())
+
+
+class Tests201712(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(6, part1("0 <-> 2\n1 <-> 1\n2 <-> 0, 3, 4\n3 <-> 2, 4\n4 <-> 2, 3, 6\n5 <-> 6\n6 <-> 4, 5"))
+
+    def test_part2(self):
+        self.assertEqual(2, part2("0 <-> 0\n1 <-> 1"))
+
+
 if __name__ == "__main__":
-    connections = import_input("\n")
-    network = Network(connections)
-    print(f"There are {c(len(network.find_group(0)), 32)} programs connected to the program with ID 0.")
-    print(f"There are {c(len(network.find_groups()), 32)} unconnected groups in the network.")
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

@@ -1,4 +1,4 @@
-# Day 5 of Advent of Code 2022
+# Day 05 of Advent of Code 2022
 # Supply Stacks
 
 # Supplies for the expedition are stored stacks of cargo crates. However, to get
@@ -8,8 +8,10 @@
 # multiple crates at a time, so we might as well simulate that one too.
 
 import re
+import unittest
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import Color, c
 
 
 class StackMover9000:
@@ -79,7 +81,30 @@ class StackMover9001(StackMover9000):
         print()
 
 
+@parse_input(lambda x: x.split("\n\n"))
+def part1(inputs):
+    crates, instructions = inputs
+    mover = StackMover9000(crates, instructions)
+    mover.move()
+    return "".join(stack[-1] for stack in mover.crates)
+
+
+@parse_input(lambda x: x.split("\n\n"))
+def part2(inputs):
+    crates, instructions = inputs
+    mover = StackMover9001(crates, instructions)
+    mover.move()
+    return "".join(stack[-1] for stack in mover.crates)
+
+
+class Tests202205(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "[A] [B]\n 1   2 \n\nmove 1 from 1 to 2\nmove 1 from 2 to 1"
+        expected = ("AB", "AB")
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
 if __name__ == "__main__":
-    crates, instructions = import_input("\n\n")
-    StackMover9000(crates, instructions).move()
-    StackMover9001(crates, instructions).move()
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

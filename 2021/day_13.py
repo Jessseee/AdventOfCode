@@ -17,13 +17,14 @@
 
 # Our job is to fold up the paper correctly and find the 8 character code to activate the thermal camera.
 
-import matplotlib.pyplot as plt
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input
 
 
-def fold(side1, side2, half):
+def fold(side1, side2, half, index):
     # If either side of the fold is larger than the other add the smaller side to the larger side at the fold
     diff = (side1.shape[0] - side2.shape[0], side1.shape[1] - side2.shape[1])
     if index < half:
@@ -37,8 +38,8 @@ def fold(side1, side2, half):
         return side1 + side2
 
 
-if __name__ == "__main__":
-    dots, instructions = import_input("\n\n")
+def part2(inputs):
+    dots, instructions = inputs.split("\n\n")
     dots = np.array([tuple(map(int, line.split(","))) for line in dots.split("\n")])
     instructions = [(d[-1], int(i)) for d, i in [line.split("=") for line in instructions.split("\n")]]
     paper_shape = (max(dots[:, 1]) + 1, max(dots[:, 0]) + 1)
@@ -50,12 +51,22 @@ if __name__ == "__main__":
         if direction == "y":
             top = paper[:index, :]
             bottom = np.flipud(paper[index + 1 :, :])
-            paper = fold(top, bottom, paper.shape[1] / 2)
+            paper = fold(top, bottom, paper.shape[1] / 2, index)
 
         if direction == "x":
             left = paper[:, :index]
             right = np.fliplr(paper[:, index + 1 :])
-            paper = fold(left, right, paper.shape[0] / 2)
+            paper = fold(left, right, paper.shape[0] / 2, index)
+    return paper
 
-    plt.imshow(paper)
-    plt.show()
+
+class Tests202113(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "0,0\n4,0\n0,4\n4,4\n\nfold along y=2"
+        expected = [[True, False, False, False, True], [False, False, False, False, False]]
+        self.assertEqual(expected, part2(inputs).tolist())
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 2:", part2(inputs))

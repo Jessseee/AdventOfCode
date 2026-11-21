@@ -1,19 +1,12 @@
 # Day 20 of Advent of Code 2023
-# <PUZZLE TITLE>
+# Pulse Propagation
 import math
-from copy import deepcopy
+import unittest
 from dataclasses import dataclass, field
-from functools import cache
 
 import networkx as nx
 
-from aoc.helpers import *
-
-# <PUZZLE DESCRIPTION>
-
-
-
-
+from aoc.helpers import import_input, parse_input
 
 LOW, HIGH = False, True
 
@@ -99,7 +92,7 @@ def link_modules(modules, graph):
     return modules
 
 
-def press_button(modules, cycles):
+def press_button(modules, cycles, presses):
     accumulated_pulses = [0, 0]
     sent_pulses = [("button", "broadcaster", LOW)]
 
@@ -117,29 +110,30 @@ def press_button(modules, cycles):
     return accumulated_pulses, cycles
 
 
-if __name__ == "__main__":
-    modules = {k: v for k, v in import_input("\n", parse_module, example=False)}
+def parser(inputs):
+    modules = {k: v for k, v in map(parse_module, inputs.split("\n"))}
     graph = nx.DiGraph()
-    modules = link_modules(modules, graph)
-    nx.draw(
-        graph,
-        with_labels=True,
-        width=1,
-        alpha=0.9,
-        font_weight="bold",
-        arrows=True,
-        node_size=[1000 if node == "rx" else 300 for node in graph.nodes],
-        node_color=["#85342c" if node == "rx" else "#1f78b4" for node in graph.nodes],
-    )
-    plt.show()
+    return link_modules(modules, graph)
 
-    total_low = total_high = 0
+
+@parse_input(parser)
+def part2(modules):
     presses = 1
     cycles = {}
     while True:
-        _, cycles = press_button(modules, cycles)
+        _, cycles = press_button(modules, cycles, presses)
         presses += 1
         if len(cycles) == 4:
-            print(cycles)
-            print(math.lcm(*cycles.values()))
-            break
+            return math.lcm(*cycles.values())
+
+
+class Tests202320(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "broadcaster -> a, b, c, d\n%a -> hb\n%b -> hb\n%c -> hb\n%d -> hb\n&hb -> rx"
+        expected = 1
+        self.assertEqual(expected, part2(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 2:", part2(inputs))

@@ -1,6 +1,8 @@
-# Day 11 Advent of Code
+# Day 11 of Advent of Code 2020
 # Ferry chair dance
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def get_stable_seating(grid, seat_check, tolerance):
@@ -30,6 +32,7 @@ def get_stable_seating(grid, seat_check, tolerance):
 
 
 def check_adjacent(grid, seat):
+    grid_size = [len(grid), len(grid[0])]
     occupied_seats = 0
     for dir in DIRS:
         pos = [seat[0] + dir[0], seat[1] + dir[1]]
@@ -40,6 +43,7 @@ def check_adjacent(grid, seat):
 
 
 def check_visible(grid, seat):
+    grid_size = [len(grid), len(grid[0])]
     occupied_seats = 0
     for dir in DIRS:
         pos = [seat[0] + dir[0], seat[1] + dir[1]]
@@ -56,23 +60,34 @@ def check_visible(grid, seat):
     return occupied_seats
 
 
+DIRS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+GRID_CELL = {"floor": 0, "unoccupied": 1, "occupied": 2}
+
+
+def parser(inputs):
+    grid = inputs.replace(".", str(GRID_CELL["floor"])).replace("L", str(GRID_CELL["unoccupied"])).split("\n")
+    return [[int(char) for char in row] for row in grid]
+
+
+@parse_input(parser)
+def part1(grid):
+    return sum([row.count(GRID_CELL["occupied"]) for row in get_stable_seating(grid, check_adjacent, 4)])
+
+
+@parse_input(parser)
+def part2(grid):
+    return sum([row.count(GRID_CELL["occupied"]) for row in get_stable_seating(grid, check_visible, 5)])
+
+
+class Tests202011(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(1, part1("L"))
+
+    def test_part2(self):
+        self.assertEqual(1, part2("L"))
+
+
 if __name__ == "__main__":
-    DIRS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
-    GRID_CELL = {"floor": 0, "unoccupied": 1, "occupied": 2}
-    grid = (
-        import_input()
-        .read()
-        .replace(".", str(GRID_CELL["floor"]))
-        .replace("L", str(GRID_CELL["unoccupied"]))
-        .split("\n")
-    )
-    grid = [[int(char) for char in row] for row in grid]
-    grid_size = [len(grid), len(grid[0])]
-    print(
-        f"Tolerance 4 and only check adjacent seats\n" f"Total occupied seats:",
-        sum([row.count(GRID_CELL["occupied"]) for row in get_stable_seating(grid, check_adjacent, 4)]),
-    )
-    print(
-        f"Tolerance 5 and check nearest visible seats\n" f"Total occupied seats:",
-        sum([row.count(GRID_CELL["occupied"]) for row in get_stable_seating(grid, check_visible, 5)]),
-    )
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

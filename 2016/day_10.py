@@ -1,14 +1,13 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
+# Day 10 of Advent of Code 2016
+# Balance Bots
+
+import re
+import unittest
 from collections import defaultdict
 from dataclasses import dataclass, field
+from math import prod
 
-from aoc.helpers import *
-
-
-def parse_target(target):
-    type, index = target.split(" ")
-    return bots[int(index)] if type == "bot" else outputs[int(index)]
+from aoc.helpers import import_input, parse_input
 
 
 @dataclass
@@ -27,8 +26,12 @@ class Bot(Output):
         self.chips = []
 
 
-if __name__ == "__main__":
-    inputs = import_input("\n")
+@parse_input(lambda x: x.split("\n"))
+def solve(inputs, query_comparison=None):
+    def parse_target(target):
+        type, index = target.split(" ")
+        return bots[int(index)] if type == "bot" else outputs[int(index)]
+
     bots = defaultdict(Bot)
     outputs = defaultdict(Output)
     for instruction in inputs:
@@ -42,7 +45,40 @@ if __name__ == "__main__":
     while any(len(bot.chips) == 2 for bot in bots.values()):
         for index, bot in bots.items():
             if len(bot.chips) == 2:
-                if [17, 61] == bot.chips:
-                    print("Bot that handled chips 17 and 61: ", index)
+                if query_comparison == bot.chips:
+                    return index
                 bot.move()
-    print("outputs:", sorted(outputs.items()))
+    return prod([output.chips[0] for output in outputs.values()])
+
+
+def part1(inputs, query_comparison):
+    return solve(inputs, query_comparison)
+
+
+def part2(inputs):
+    return solve(inputs)
+
+
+class Tests201610(unittest.TestCase):
+    inputs = (
+        "value 5 goes to bot 2\n"
+        "bot 2 gives low to bot 1 and high to bot 0\n"
+        "value 3 goes to bot 1\n"
+        "bot 1 gives low to output 1 and high to bot 0\n"
+        "bot 0 gives low to output 2 and high to output 0\n"
+        "value 2 goes to bot 2"
+    )
+
+    def test_part1(self):
+        expected = 2
+        self.assertEqual(expected, part1(self.inputs, [5, 2]))
+
+    def test_part2(self):
+        expected = 30
+        self.assertEqual(expected, part2(self.inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs, [61, 17]))
+    print("part 2:", part2(inputs))

@@ -1,9 +1,10 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
+# Day 10 of Advent of Code 2017
+# Knot Hash
+import unittest
 from functools import reduce
 from operator import mul, xor
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 class KnotHash:
@@ -32,11 +33,11 @@ class KnotHash:
             self.skip += 1
 
     def sparse_hash(self):
-        l = self.list.copy()
+        values = self.list.copy()
         roll = self.start % self.length
         if roll > 0:
-            l = l[-roll:] + l[: self.length - roll]
-        return l
+            values = values[-roll:] + values[: self.length - roll]
+        return values
 
     def dense_hash(self):
         dense_hash = []
@@ -49,17 +50,36 @@ class KnotHash:
         return "".join(map(lambda i: f"{i:x}", dense_hash))
 
 
-if __name__ == "__main__":
-    example = False
+def parser(inputs):
+    return list(map(int, inputs.split(",")))
 
-    inputs = import_input(",", int, example=example)
+
+@parse_input(parser)
+def part1(inputs):
     knot_hash = KnotHash(inputs, rounds=1)
-    print(
-        "The product of the first two numbers in the sparse Knot Hash after one round (input as numbers):",
-        c(reduce(mul, knot_hash.sparse_hash()[:2]), 32),
-    )
+    return reduce(mul, knot_hash.sparse_hash()[:2])
 
-    inputs = import_input("", ord, example=example)
+
+@parse_input(lambda x: list(map(ord, x)))
+def part2(inputs):
     salt = [17, 31, 73, 47, 23]
     knot_hash = KnotHash(inputs, salt)
-    print("The final result of the Knot Hash (input as ASCII):", c(knot_hash.dense_hash(), 32))
+    return knot_hash.dense_hash()
+
+
+class Tests201710(unittest.TestCase):
+    def test_knot_hash(self):
+        inputs = "3,4,1,5"
+        self.assertEqual([3, 4, 2, 1, 0], KnotHash(parser(inputs), rounds=1, length=5, blocks=1).sparse_hash())
+
+    def test_existing_hash_format(self):
+        # Preserve the existing unpadded hexadecimal output.
+        inputs = "AoC 2017"
+        expected = "33efeb34ea91902bb2f59c9920caa6cd"
+        self.assertEqual(expected, part2(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

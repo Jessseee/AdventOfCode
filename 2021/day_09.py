@@ -1,4 +1,4 @@
-# Day 9 of Advent of Code 2021
+# Day 09 of Advent of Code 2021
 # Smoke Basin
 
 # These caves seem to be lava tubes. Parts are even still volcanically active;
@@ -8,9 +8,12 @@
 # The submarine generates a heightmap of the floor of the nearby caves for us. And we know smoke flows to
 # the lowest points on the heightmap. A low point is any locations that are lower than any of its adjacent locations.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import c
 
 
 def print_heightmap(heightmap):
@@ -52,16 +55,32 @@ def find_all_basins(heightmap, low_points):
     return basins
 
 
-if __name__ == "__main__":
-    heightmap = np.array([[int(x) for x in y] for y in import_input("\n")])
+def parser(inputs):
+    return np.array([[int(x) for x in y] for y in inputs.split("\n")])
 
-    print_heightmap(heightmap)
 
-    # First we want to find out where all the low points are in the heightmap.
+@parse_input(parser)
+def part1(heightmap):
     low_points, risk_factor = find_low_points(heightmap)
-    print(f"The total risk factor of the lowest points in the cave is: {c(risk_factor, 32)}")
+    return risk_factor
 
-    # After finding. all the low points we can calculate the size of the three largest basins.
+
+@parse_input(parser)
+def part2(heightmap):
+    low_points, risk_factor = find_low_points(heightmap)
     basins = find_all_basins(heightmap, low_points)
-    top_three_basins = np.prod(sorted(basins, reverse=True)[:3])
-    print(f"The product of the size of the three largest basins is: {c('{:,}'.format(top_three_basins), 32)}")
+    return np.prod(sorted(basins, reverse=True)[:3])
+
+
+class Tests202109(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(15, part1("2199943210\n3987894921\n9856789892\n8767896789\n9899965678"))
+
+    def test_part2(self):
+        self.assertEqual(1134, part2("2199943210\n3987894921\n9856789892\n8767896789\n9899965678"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

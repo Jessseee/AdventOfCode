@@ -1,36 +1,20 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from aoc.helpers import *
+# Day 09 of Advent of Code 2016
+# Explosives in Cyberspace
+
+import unittest
+
+from aoc.helpers import import_input
 
 
-def decompress(in_file, v2=False):
-    i = 0
-    out_file = ""
-    while i < len(in_file):
-        if in_file[i] == "(":
-            marker, residual = in_file[i:].split(")", 1)
-            length, n = list(map(int, marker[1:].split("x")))
-            sequence = residual[:length] * n
-            if v2:
-                while "(" in sequence:
-                    sequence = decompress(sequence)
-            out_file += sequence
-            i += len(marker) + length + 1
-        else:
-            out_file += in_file[i]
-            i += 1
-    return out_file
-
-
-def calc_decompressed_size(file, v2=False):
+def solve(file, recursive=False):
     i = 0
     length = 0
     while i < len(file):
         if file[i] == "(":
             marker, residual = file[i:].split(")", 1)
             seq, n = list(map(int, marker[1:].split("x")))
-            if v2 and "(" in residual[:seq]:
-                length += calc_decompressed_size(residual[:seq]) * n
+            if recursive and "(" in residual[:seq]:
+                length += solve(residual[:seq], recursive) * n
             else:
                 length += seq * n
             i += len(marker) + seq + 1
@@ -40,17 +24,27 @@ def calc_decompressed_size(file, v2=False):
     return length
 
 
+def part1(file):
+    return solve(file)
+
+
+def part2(file):
+    return solve(file, recursive=True)
+
+
+class Tests201609(unittest.TestCase):
+    def test_part1(self):
+        inputs = "X(8x2)(3x3)ABCY"
+        expected = 18
+        self.assertEqual(expected, part1(inputs))
+
+    def test_part2(self):
+        inputs = "(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN"
+        expected = 445
+        self.assertEqual(expected, part2(inputs))
+
+
 if __name__ == "__main__":
-    inputs = import_input("\n")
-    for file in inputs:
-        decompressed_v1 = decompress(file)
-        # print("input:\n", file)
-        # print("decompress_v1 output:\n", decompressed_v1)
-        print("decompress_v1 output length:", calc_decompressed_size(file))
-
-        # Whoops, decompress v2 is way too slow for the large input...
-        # decompressed_v2 = decompress(file, v2=True)
-        # print("decompress_v2 output:\n", decompressed_v2)
-
-        # Just calculate the uncompressed size instead
-        print("decompress_v2 output length:", calc_decompressed_size(file, v2=True))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

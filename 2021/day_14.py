@@ -19,9 +19,11 @@
 # To measure our results we keep track of the quantity of the most common element and subtract the quantity of the
 # least common element in the resulting polymer.
 
+import unittest
 from collections import defaultdict
 
-from aoc.helpers import *
+from aoc.helpers import import_input
+from aoc.library.display import c
 
 
 def print_results(counter, step):
@@ -32,8 +34,8 @@ def print_results(counter, step):
     )
 
 
-if __name__ == "__main__":
-    template, insert_pair = import_input("\n\n")
+def solve(inputs, steps):
+    template, insert_pair = inputs.split("\n\n")
     template = list(template)
     insert_pairs = {k: v for k, v in [pair.split(" -> ") for pair in insert_pair.split("\n")]}
 
@@ -45,7 +47,7 @@ if __name__ == "__main__":
     for char in template:
         counter[char] += 1
 
-    for step in range(40):
+    for step in range(steps):
         new_pairs = pairs.copy()
         for pair, count in pairs.items():
             new_pairs[pair] -= count
@@ -54,4 +56,26 @@ if __name__ == "__main__":
             new_pairs[insert + pair[1]] += count
             counter[insert] += count
         pairs = new_pairs
-        print_results(counter, step)
+    sorted_counter = sorted(counter.values())
+    return sorted_counter[-1] - sorted_counter[0]
+
+
+def part1(inputs):
+    return solve(inputs, 10)
+
+
+def part2(inputs):
+    return solve(inputs, 40)
+
+
+class Tests202114(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "NNCB\n\nCH -> B\nHH -> N\nCB -> H\nNH -> C\nHB -> C\nHC -> B\nHN -> C\nNN -> C\nBH -> H\nNC -> B\nNB -> B\nBN -> B\nBB -> N\nBC -> B\nCC -> N\nCN -> C"
+        expected = 2188189693529
+        self.assertEqual(expected, part2(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

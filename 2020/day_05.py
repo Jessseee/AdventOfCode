@@ -1,23 +1,22 @@
-# Day 5 Advent of Code
+# Day 05 of Advent of Code 2020
 # Finding my plane seat
-from aoc.helpers import color_text
+import unittest
 
-file_name = "input/input_day_5.txt"
+from aoc.helpers import import_input, parse_input
+
 plane_rows = 128
 plane_columns = 8
 
 
-def check_boarding_passes():
+def check_boarding_passes(lines):
     """
     :return: Dictionary of boarding passes with seat IDs and encoded seat locations
     """
     boarding_passes = {}
-    with open(file_name) as f:
-        for boarding_pass in f.readlines():
-            boarding_pass = boarding_pass.rstrip("\n")  # strip off newline character
-            seat_id = decode_boarding_pass(boarding_pass)
-            boarding_passes[seat_id] = boarding_pass
-    f.close()
+    for boarding_pass in lines:
+        boarding_pass = boarding_pass.rstrip("\n")  # strip off newline character
+        seat_id = decode_boarding_pass(boarding_pass)
+        boarding_passes[seat_id] = boarding_pass
     return boarding_passes
 
 
@@ -62,8 +61,24 @@ def find_missing_seat_ids(boarding_passes):
     return missing_seat_ids
 
 
+@parse_input(lambda x: x.splitlines(keepends=True))
+def part1(lines):
+    boarding_passes = check_boarding_passes(lines)
+    return max(boarding_passes)
+
+
+@parse_input(lambda x: x.splitlines(keepends=True))
+def part2(lines):
+    boarding_passes = check_boarding_passes(lines)
+    return find_missing_seat_ids(boarding_passes)
+
+
+class Tests202005(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(820, part1("BFFFBBFRRR\nFFFBBBFRRR\nBBFFBBFRLL"))
+
+
 if __name__ == "__main__":
-    boarding_passes = check_boarding_passes()
-    print(f"The highest seat ID: {c(max(boarding_passes), 31)}")
-    missing_seat_ids = find_missing_seat_ids(boarding_passes)
-    print(f"Missing seat ID(s):\n{missing_seat_ids}")
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

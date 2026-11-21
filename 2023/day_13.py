@@ -10,9 +10,11 @@
 # them in place. The mirrors, flat and shiny, have lodged into the ash at strange angles, creating a
 # challenging terrain. Our task is to discern a safe walking paths from potential mirror collisions.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 def parse_pattern(pattern):
@@ -31,17 +33,32 @@ def find_mirror(pattern, with_smudge=False):
     return 0
 
 
-if __name__ == "__main__":
-    patterns = import_input("\n\n", parse_pattern)
-
+@parse_input(lambda x: list(map(parse_pattern, x.split("\n\n"))))
+def part1(patterns):
     row_total = col_total = 0
     for pattern in patterns:
         row_total += find_mirror(pattern)
         col_total += find_mirror(pattern.T)
-    print("Summary of reflection lines:", c(100 * row_total + col_total, Color.GREEN))
+    return 100 * row_total + col_total
 
+
+@parse_input(lambda x: list(map(parse_pattern, x.split("\n\n"))))
+def part2(patterns):
     row_total = col_total = 0
     for pattern in patterns:
         row_total += find_mirror(pattern, True)
         col_total += find_mirror(pattern.T, True)
-    print("Summary of reflection lines (with smudges):", c(100 * row_total + col_total, Color.GREEN))
+    return 100 * row_total + col_total
+
+
+class Tests202313(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "#.##..##.\n..#.##.#.\n##......#\n##......#\n..#.##.#.\n..##..##.\n#.#.##.#.\n\n#...##..#\n#....#..#\n..##..###\n#####.##.\n#####.##.\n..##..###\n#....#..#"
+        expected = 400
+        self.assertEqual(expected, part2(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

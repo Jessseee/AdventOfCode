@@ -41,7 +41,7 @@ def part2(inputs):
 
 class Tests202511(unittest.TestCase):
     def test_part1(self):
-        inputs = parser(
+        inputs = (
             "aaa: you hhh\n"
             "you: bbb ccc\n"
             "bbb: ddd eee\n"
@@ -54,10 +54,10 @@ class Tests202511(unittest.TestCase):
             "iii: out"
         )
         expected = 5
-        self.assertEqual(expected, part1(inputs))
+        self.assertEqual(expected, part1(parser(inputs)))
 
     def test_part2(self):
-        inputs = parser(
+        inputs = (
             "svr: aaa bbb\n"
             "aaa: fft\n"
             "fft: ccc\n"
@@ -73,7 +73,7 @@ class Tests202511(unittest.TestCase):
             "hhh: out"
         )
         expected = 2
-        self.assertEqual(expected, part2(inputs))
+        self.assertEqual(expected, part2(parser(inputs)))
 
 
 if __name__ == "__main__":

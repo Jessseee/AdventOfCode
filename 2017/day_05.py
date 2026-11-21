@@ -1,6 +1,8 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from aoc.helpers import *
+# Day 05 of Advent of Code 2017
+# A Maze of Twisty Trampolines, All Alike
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def traverse_instructions(instructions, increment):
@@ -15,11 +17,25 @@ def traverse_instructions(instructions, increment):
     return steps
 
 
+@parse_input(lambda x: list(map(int, x.split("\n"))))
+def part1(instructions):
+    return traverse_instructions(instructions.copy(), lambda x: 1)
+
+
+@parse_input(lambda x: list(map(int, x.split("\n"))))
+def part2(instructions):
+    return traverse_instructions(instructions.copy(), lambda x: -1 if x >= 3 else 1)
+
+
+class Tests201705(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(5, part1("0\n3\n0\n1\n-3"))
+
+    def test_part2(self):
+        self.assertEqual(10, part2("0\n3\n0\n1\n-3"))
+
+
 if __name__ == "__main__":
-    instructions = import_input("\n", int)
-
-    steps = traverse_instructions(instructions.copy(), lambda x: 1)
-    print(f"It took {c('{:,}'.format(steps), 32)} steps to escape the maze with simple jump increments.")
-
-    steps = traverse_instructions(instructions.copy(), lambda x: -1 if x >= 3 else 1)
-    print(f"It took {c('{:,}'.format(steps), 32)} steps to escape the maze with complex jump increments.")
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

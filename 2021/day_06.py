@@ -1,4 +1,4 @@
-# Day 6 of Advent of Code 2021
+# Day 06 of Advent of Code 2021
 # Lanternfish
 
 # A massive school of glowing lanternfish swims past. They must spawn quickly to reach such large
@@ -11,18 +11,41 @@
 # After we are sure our algorithm is optimised enough we can find the number
 # of lanternfish after 256 days.
 
-from aoc.helpers import *
+import unittest
 
-if __name__ == "__main__":
-    init_fishes = import_input(",", int)
+from aoc.helpers import import_input, parse_input
+
+
+@parse_input(lambda x: list(map(int, x.split(","))))
+def solve(init_fishes, days):
     fishes = [0] * 9
     for i in init_fishes:
         fishes[i] += 1
 
-    for day in range(256):
+    for day in range(days):
         spawn = fishes.pop(0)
         fishes[6] += spawn
         fishes.append(spawn)
-        if day == 79:
-            print(f"After {c('80', 32)} days there are {c('{:,}'.format(sum(fishes)), 31)} angler fish!")
-    print(f"After {c('256', 32)} days there are {c('{:,}'.format(sum(fishes)), 31)} angler fish!")
+    return sum(fishes)
+
+
+def part1(inputs):
+    return solve(inputs, 80)
+
+
+def part2(inputs):
+    return solve(inputs, 256)
+
+
+class Tests202106(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(5934, part1("3,4,3,1,2"))
+
+    def test_part2(self):
+        self.assertEqual(26984457539, part2("3,4,3,1,2"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

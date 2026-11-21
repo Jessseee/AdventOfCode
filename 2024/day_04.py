@@ -37,7 +37,7 @@ def part2(inputs):
         for col in range(1, max_cols-1):
             if grid[row][col] != "A":
                 continue
-            (x1, y1), (x2, y2), (x3, y3), (x4, y4) = neighbours(row, col)
+            (y1, x1), (y2, x2), (y3, x3), (y4, x4) = neighbours(row, col)
             if (((grid[y1][x1] == "M" and grid[y2][x2] == "S") or (grid[y1][x1] == "S" and grid[y2][x2] == "M")) and
                ((grid[y3][x3] == "M" and grid[y4][x4] == "S") or (grid[y3][x3] == "S" and grid[y4][x4] == "M"))):
                 total += 1

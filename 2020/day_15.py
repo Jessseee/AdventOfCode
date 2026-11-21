@@ -1,6 +1,8 @@
-# Day 15 Advent of Code
+# Day 15 of Advent of Code 2020
 # Memory games
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def play_memory_game(start_numbers, number_of_turns):
@@ -16,10 +18,25 @@ def play_memory_game(start_numbers, number_of_turns):
             previous[number] = turn
             number = turn - last_seen
         turn += 1
-        print(f"{turn} \t {number}")
+    return number
+
+
+@parse_input(lambda x: list(map(int, x.split(","))))
+def part1(start_numbers):
+    return play_memory_game(start_numbers, 2020)
+
+
+@parse_input(lambda x: list(map(int, x.split(","))))
+def part2(start_numbers):
+    return play_memory_game(start_numbers, 30000000)
+
+
+class Tests202015(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(436, part1("0,3,6"))
 
 
 if __name__ == "__main__":
-    start_numbers = [int(i) for i in import_input().read().split(",")]
-    play_memory_game(start_numbers, 2020)
-    play_memory_game(start_numbers, 30000000)
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

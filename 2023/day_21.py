@@ -1,14 +1,14 @@
 # Day 21 of Advent of Code 2023
-# <PUZZLE TITLE>
+# Step Counter
 
-# <PUZZLE DESCRIPTION>
 
-from copy import deepcopy
+import unittest
 
 import numpy as np
 from scipy.interpolate import lagrange
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import regular_directions
 
 
 def steps(path, garden):
@@ -20,8 +20,8 @@ def steps(path, garden):
     }
 
 
-if __name__ == "__main__":
-    garden = np.array(import_input("\n", list, example=False))
+@parse_input(lambda x: np.array(list(map(list, x.split("\n")))))
+def part2(garden):
     center = np.floor_divide(garden.shape, 2)
     width = garden.shape[0]
 
@@ -32,4 +32,16 @@ if __name__ == "__main__":
         nodes = steps(nodes, garden)
         if i in xs:
             ys.append(len(nodes))
-    print(round(lagrange(xs, ys)(26501365)))
+    return round(lagrange(xs, ys)(26501365))
+
+
+class Tests202321(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "...\n.S.\n..."
+        expected = 702322399865956
+        self.assertEqual(expected, part2(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 2:", part2(inputs))

@@ -9,7 +9,13 @@
 # dig plan's production – a mix-up between color and instruction parameters. With no time to fix the bug,
 # the Elves request our assistance in extracting the correct instructions from the hexadecimal codes.
 
-from aoc.helpers import *
+
+import unittest
+
+from aoc.helpers import import_input, parse_input
+from aoc.library.grid import regular_directions
+from aoc.library.tuples import add as add_tuples
+from aoc.library.tuples import mul as mul_tuples
 
 
 def parse_hex_instruction(instruction):
@@ -38,7 +44,24 @@ def lagoon_area(instructions, parse_instruction):
     return abs(area) // 2 + length // 2 + 1
 
 
+@parse_input(lambda x: list(map(str.split, x.split("\n"))))
+def part1(instructions):
+    return lagoon_area(instructions, parse_regular_instruction)
+
+
+@parse_input(lambda x: list(map(str.split, x.split("\n"))))
+def part2(instructions):
+    return lagoon_area(instructions, parse_hex_instruction)
+
+
+class Tests202318(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "R 1 (#000010)\nD 1 (#000011)\nL 1 (#000012)\nU 1 (#000013)"
+        expected = (4, 4)
+        self.assertEqual(expected, (part1(inputs), part2(inputs)))
+
+
 if __name__ == "__main__":
-    instructions = import_input("\n", str.split, example=False)
-    print("Lagoon area:", c(lagoon_area(instructions, parse_regular_instruction), Color.GREEN))
-    print("Lagoon area:", c(lagoon_area(instructions, parse_hex_instruction), Color.GREEN))
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

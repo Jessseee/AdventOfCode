@@ -1,6 +1,8 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
-from aoc.helpers import *
+# Day 04 of Advent of Code 2017
+# High-Entropy Passphrases
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def duplicates(items):
@@ -10,13 +12,27 @@ def duplicates(items):
     return 1
 
 
-if __name__ == "__main__":
-    inputs = import_input("\n")
-
+@parse_input(lambda x: x.split("\n"))
+def part1(inputs):
     words = [passphrase.split(" ") for passphrase in inputs]
-    num_valid = sum(map(duplicates, words))
-    print(f"No duplicates rule: {num_valid}/{len(inputs)} passphrases are {c('valid', 32)}.")
+    return sum(map(duplicates, words))
 
+
+@parse_input(lambda x: x.split("\n"))
+def part2(inputs):
     words = [list(map(sorted, passphrase.split(" "))) for passphrase in inputs]
-    num_valid = sum(map(duplicates, words))
-    print(f"No anagrams rule: {num_valid}/{len(inputs)} passphrases are {c('valid', 32)}.")
+    return sum(map(duplicates, words))
+
+
+class Tests201704(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(2, part1("aa bb cc dd ee\naa bb cc dd aa\naa bb cc dd aaa"))
+
+    def test_part2(self):
+        self.assertEqual(1, part2("abcde fghij\nabcde xyz ecdab"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

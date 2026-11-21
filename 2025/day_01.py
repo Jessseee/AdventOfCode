@@ -36,11 +36,11 @@ class Tests202501(unittest.TestCase):
 
     def test_part1(self):
         expected = 3
-        self.assertEqual(expected, part1(self.inputs))
+        self.assertEqual(expected, part1(parser(self.inputs)))
 
     def test_part2(self):
         expected = 6
-        self.assertEqual(expected, part2(self.inputs))
+        self.assertEqual(expected, part2(parser(self.inputs)))
 
 
 if __name__ == "__main__":

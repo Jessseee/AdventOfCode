@@ -1,10 +1,11 @@
-# Day <DAY> of Advent of Code <YEAR>
-# <PUZZLE TITLE>
+# Day 07 of Advent of Code 2017
+# Recursive Circus
 import re
+import unittest
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import List
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 @dataclass
@@ -61,11 +62,30 @@ class Tree:
                 self.base_node = node
 
 
-if __name__ == "__main__":
-    inputs = import_input(example=False).read()
+def parser(inputs):
     pattern = re.compile(r"(\w+) \((\d+)\)(?: -> (.+))?")
-    inputs = re.findall(pattern, inputs)
+    return Tree(re.findall(pattern, inputs))
 
-    tree = Tree(inputs)
-    print(tree.base_node.name)
-    print(tree.base_node.balanced())
+
+@parse_input(parser)
+def part1(tree):
+    return tree.base_node.name
+
+
+@parse_input(parser)
+def part2(tree):
+    return tree.base_node.balanced()
+
+
+class Tests201707(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual("root", part1("root (1) -> leaf\nleaf (2)"))
+
+    def test_part2(self):
+        self.assertEqual((True, None), part2("root (1) -> leaf\nleaf (2)"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

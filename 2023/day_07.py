@@ -1,4 +1,4 @@
-# Day 7 of Advent of Code 2023
+# Day 07 of Advent of Code 2023
 # Camel Cards
 
 # We take the short airship flight to Desert Island where we find an Elf completely covered in white clothing,
@@ -9,9 +9,11 @@
 # Of course, we will be bidding on the games. Our task is to find out what our winnings will be. We find our
 # winnings by sorting our hands of cards by strength and summing the bids on those hands.
 
+import unittest
 from collections import Counter
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.tuples import safe_list
 
 
 class Hand:
@@ -60,13 +62,27 @@ class Hand:
         return self.type < other.type or (self.type == other.type and self.cards < other.cards)
 
 
-if __name__ == "__main__":
-    plays = import_input("\n", str.split)
-
+@parse_input(lambda x: list(map(str.split, x.split("\n"))))
+def part1(plays):
     hands = [Hand(cards, bid) for cards, bid in plays]
-    winnings = sum([hand.bid * i for i, hand in enumerate(sorted(hands), 1)])
-    print("Sum of winnings (without jokers):", c(winnings, Color.GREEN))
+    return sum([hand.bid * i for i, hand in enumerate(sorted(hands), 1)])
 
+
+@parse_input(lambda x: list(map(str.split, x.split("\n"))))
+def part2(plays):
     hands = [Hand(cards, bid, True) for cards, bid in plays]
-    winnings = sum([hand.bid * i for i, hand in enumerate(sorted(hands), 1)])
-    print("Sum of winnings (with jokers):", c(winnings, Color.GREEN))
+    return sum([hand.bid * i for i, hand in enumerate(sorted(hands), 1)])
+
+
+class Tests202307(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(6440, part1("32T3K 765\nT55J5 684\nKK677 28\nKTJJT 220\nQQQJA 483"))
+
+    def test_part2(self):
+        self.assertEqual(5905, part2("32T3K 765\nT55J5 684\nKK677 28\nKTJJT 220\nQQQJA 483"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

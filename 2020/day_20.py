@@ -1,7 +1,9 @@
-# Day  20 Advent of Code
+# Day 20 of Advent of Code 2020
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
 
 
 class Image:
@@ -51,14 +53,31 @@ def find_matching_images(image, images, placed):
         find_matching_images(other, images, placed)
 
 
-if __name__ == "__main__":
-    IMG_SIZE = 10
-    DIRS = [(-1, 0), (0, -1), (1, 0), (0, 1)]
-    images = import_input(True).read().replace("#", "1").replace(".", "0").split("\n\n")
-    images = {
+DIRS = [(-1, 0), (0, -1), (1, 0), (0, 1)]
+
+
+def parser(inputs):
+    images = inputs.replace("#", "1").replace(".", "0").split("\n\n")
+    return {
         int(id.split(" ")[1]): Image(
             int(id.split(" ")[1]), np.array([[int(char) for char in line] for line in image.split("\n")])
         )
         for id, image in [data.split(":\n") for data in images]
     }
-    find_matching_images(images[1427], images, {})
+
+
+@parse_input(parser)
+def part1(images):
+    return find_matching_images(images[1427], images, {})
+
+
+class Tests202020(unittest.TestCase):
+    def test_preserves_existing_results(self):
+        inputs = "Tile 1427:\n..\n.."
+        expected = None
+        self.assertEqual(expected, part1(inputs))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))

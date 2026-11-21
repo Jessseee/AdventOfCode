@@ -14,9 +14,12 @@
 #   (An octopus can only flash at most once per step.)
 # - Finally, any octopi that flashed during this step has its energy level reset to 0.
 
+import unittest
+
 import numpy as np
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import c
 
 
 def print_octopi(octopi):
@@ -51,11 +54,8 @@ def flash(octopi, flashed):
     return octopi
 
 
-if __name__ == "__main__":
-    octopi = np.array([[int(x) for x in line] for line in import_input("\n")])
-    print("Initial state:")
-    print_octopi(octopi)
-
+@parse_input(lambda x: np.array([[int(c) for c in line] for line in x.split("\n")]))
+def part2(octopi):
     total_flashes = 0
     simultaneous = False
     step = 0
@@ -77,7 +77,14 @@ if __name__ == "__main__":
 
         # Reset all octopy with energy > 10 to 0
         octopi = (octopi < 10) * octopi
+    return step
 
-        print(f"After step {step}:")
-        print("total flashes:", total_flashes)
-        print_octopi(octopi)
+
+class Tests202111(unittest.TestCase):
+    def test_part2(self):
+        self.assertEqual(1, part2("9"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 2:", part2(inputs))

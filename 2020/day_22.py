@@ -1,10 +1,12 @@
-# Day Advent of Code
+# Day 22 of Advent of Code 2020
 # Crab Cards Combat
 import copy
+import unittest
 from collections import deque
 from itertools import islice
 
-from aoc.helpers import *
+from aoc.helpers import import_input, parse_input
+from aoc.library.display import c
 
 
 def display_decks(decks, round_nr, game=None):
@@ -90,14 +92,32 @@ def play_recursive_combat(decks, display_rounds=True, game=1):
     return winner_idx, winner_deck
 
 
-if __name__ == "__main__":
-    decks = import_input().read().split("\n\n")
-    decks = [deque(map(int, deck.split(":\n")[1].split("\n"))) for deck in decks]
+def parser(inputs):
+    decks = inputs.split("\n\n")
+    return [deque(map(int, deck.split(":\n")[1].split("\n"))) for deck in decks]
 
-    print(c("\nPLAYING REGULAR COMBAT", 35))
+
+@parse_input(parser)
+def part1(decks):
     winner_idx, winner_deck = play_regular_combat(copy.deepcopy(decks), False)
-    calc_winner_score(winner_idx, winner_deck)
+    return calc_winner_score(winner_idx, winner_deck)
 
-    print(c("\nPLAYING RECURSIVE COMBAT", 36))
+
+@parse_input(parser)
+def part2(decks):
     winner_idx, winner_deck = play_recursive_combat(copy.deepcopy(decks))
-    calc_winner_score(winner_idx, winner_deck)
+    return calc_winner_score(winner_idx, winner_deck)
+
+
+class Tests202022(unittest.TestCase):
+    def test_part1(self):
+        self.assertEqual(306, part1("Player 1:\n9\n2\n6\n3\n1\n\nPlayer 2:\n5\n8\n4\n7\n10"))
+
+    def test_part2(self):
+        self.assertEqual(291, part2("Player 1:\n9\n2\n6\n3\n1\n\nPlayer 2:\n5\n8\n4\n7\n10"))
+
+
+if __name__ == "__main__":
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))

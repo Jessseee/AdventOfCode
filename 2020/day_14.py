@@ -1,6 +1,8 @@
-# Day 14 Advent of Code
+# Day 14 of Advent of Code 2020
 # Fixing the sea port computer
-from aoc.helpers import *
+import unittest
+
+from aoc.helpers import import_input, parse_input
 
 
 def apply_bitmask_v1(value, bitmask):
@@ -63,9 +65,38 @@ def run_init_program_v2(instructions):
     return mem.values()
 
 
+MASK_LEN = 36
+
+
+def replace_chr(i, char, string):
+    return string[:i] + char + string[i + 1 :]
+
+
+def parser(inputs):
+    return [[key, value] for key, value in [key_value.split(" = ") for key_value in inputs.split("\n")]]
+
+
+@parse_input(parser)
+def part1(instructions):
+    return sum(run_init_program_v1(instructions))
+
+
+@parse_input(parser)
+def part2(instructions):
+    return sum(run_init_program_v2(instructions))
+
+
+class Tests202014(unittest.TestCase):
+    def test_part2(self):
+        self.assertEqual(
+            208,
+            part2(
+                "mask = 000000000000000000000000000000X1001X\nmem[42] = 100\nmask = 00000000000000000000000000000000X0XX\nmem[26] = 1"
+            ),
+        )
+
+
 if __name__ == "__main__":
-    input = import_input().read().split("\n")
-    instructions = [[key, value] for key, value in [key_value.split(" = ") for key_value in input]]
-    MASK_LEN = 36
-    print(f"(V1 decoder chip sim)\nSum of memory values: {sum(run_init_program_v1(instructions))}")
-    print(f"(V2 decoder chip sim)\nSum of memory values: {sum(run_init_program_v2(instructions))}")
+    inputs = import_input()
+    print("part 1:", part1(inputs))
+    print("part 2:", part2(inputs))
